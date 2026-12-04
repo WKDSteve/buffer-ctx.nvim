@@ -2,9 +2,8 @@
 
 Every subcommand here is documented on its own in
 [`docs/FEATURES/`](FEATURES/README.md) and [`docs/commands.md`](commands.md).
-This is the different question: once you're mid-edit, which combination of
-`:Insert`/`:Copy`/`:Format`/`:Mark` actually gets reached for, and in what
-order.
+This page shows which combinations of `:Insert`/`:Copy`/`:Format`/`:Mark`
+are used together while editing, and in what order.
 
 ## New Lua file: module line and skeleton agree, because they read the same path
 
