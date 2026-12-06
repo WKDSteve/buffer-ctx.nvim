@@ -100,7 +100,7 @@ function M.get_range(mode, line1, line2)
   end
 
   line1, line2 = resolve_lines(line1, line2)
-  -- A single line has no range to express; "path:42" is the honest answer.
+  -- A single line has no range to express; "path:42" is the correct answer.
   if line1 == line2 then
     return filepath .. ":" .. line1, nil
   end
