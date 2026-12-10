@@ -215,8 +215,10 @@ exception: `imagepaste` (|:Insert-imagepaste|) is `:Insert`-only, since it
 delegates to a sister plugin whose own action always inserts its result at
 the cursor rather than returning text to a sink.
 
-  :Insert {subcmd} [args…]   Insert at cursor
-  :Copy   {subcmd} [args…]   Copy to clipboard
+                                                                    *:Insert*
+  :Insert {subcmd} [args…]   Insert context text at the cursor.
+                                                                      *:Copy*
+  :Copy {subcmd} [args…]     Copy context text to the clipboard.
 
 Tab completion covers the subcommand and its first argument; further tokens
 have no completion (forwarded straight to the subcommand's own parser).
