@@ -34,7 +34,7 @@ return {
       _G.git("fetch", "-q", "--depth", "1", "origin", _G.sha)
       _G.git("checkout", "-q", "-B", "main", "FETCH_HEAD")
       _G.status = function(url)
-        local res = vim.system({ "curl", "-s", "-o", "NUL", "-w", "%{http_code}", "-I", "-L", "--max-time", "20", url }):wait()
+        local res = vim.system({ "curl", "-s", "-o", vim.fn.has("win32") == 1 and "NUL" or "/dev/null", "-w", "%{http_code}", "-I", "-L", "--max-time", "20", url }):wait()
         return vim.trim(res.stdout or "")
       end
       vim.cmd("edit! " .. vim.fn.fnameescape(_G.root .. "/README.md"))
