@@ -147,7 +147,12 @@ local function setup_filter_lines()
     return
   end
   register_subcommand("filter", {
-    handler = function(args)
+    handler = function(args, ctx)
+      if ctx then
+        -- it works on the whole buffer: with `:'<,'>` it would delete lines outside the range
+        notify.error("[filter] Takes no range, it filters the whole buffer")
+        return
+      end
       if #args == 0 then
         notify.error("[filter] Usage: filter [--remove] <pattern> ...")
         return
