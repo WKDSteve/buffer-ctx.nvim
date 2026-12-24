@@ -14,14 +14,23 @@ local api = vim.api
 local fn = vim.fn
 
 ---@internal
----Absolute path of the current buffer.
+---Absolute path of the current buffer. Without a file on disk there is nothing to show: the opener of the system
+---runs detached, so its own error is seen by nobody (Windows shows an unrelated folder instead).
+---@param allow_url? boolean a name with a scheme (`https://...`) is passed on as it is
 ---@return string|nil abs, string|nil err
-local function current_path()
+local function current_path(allow_url)
   local name = api.nvim_buf_get_name(0)
   if not name or name == "" then
     return nil, "unnamed buffer"
   end
-  return fn.fnamemodify(name, ":p"), nil
+  if allow_url and name:match("^%a[%w+.-]+://") then
+    return name, nil
+  end
+  local abs = fn.fnamemodify(name, ":p")
+  if not vim.uv.fs_stat(abs) then
+    return nil, "file is not saved: " .. fn.fnamemodify(abs, ":~:.")
+  end
+  return abs, nil
 end
 
 ---Reveal the current buffer in the system file manager.
@@ -89,7 +98,7 @@ function M.browser()
     return ok_or_err, browser_err
   end
 
-  local path, path_err = current_path()
+  local path, path_err = current_path(true)
   if not path then
     return false, path_err
   end

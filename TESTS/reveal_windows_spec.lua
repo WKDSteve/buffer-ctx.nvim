@@ -60,7 +60,10 @@ return function(H)
   package.preload["open"] = function()
     error("module 'open' not found")
   end
-  H.scratch(vim.fn.getcwd() .. "/lua/a&b/page.html")
+  local page = vim.fn.tempname() .. "/a&b/page.html"
+  vim.fn.mkdir(vim.fs.dirname(page), "p")
+  vim.fn.writefile({ "x" }, page)
+  H.scratch(page)
   local path = vim.api.nvim_buf_get_name(0)
   for _, os_name in ipairs({ "windows", "linux" }) do
     local ok, err

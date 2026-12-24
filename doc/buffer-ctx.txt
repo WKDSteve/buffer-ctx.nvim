@@ -876,6 +876,10 @@ lib.nvim's `cross.reveal_in_fm`, the exact dispatcher filetree.nvim's
 fix there lands here too. No fallback: lib.nvim is already a hard dependency
 for this plugin's command layer (see |buffer-ctx-requirements|).
 
+A buffer whose file was never written has nothing to show: no program is
+started, the message is `file is not saved: <path>`. The same holds for
+|:OpenInBrowser| without open.nvim.
+
 Default keymap: `<leader>of`
 
 ------------------------------------------------------------------------------
