@@ -6,6 +6,11 @@ produce no text and have no sink — the "result" is an external process
 (a file manager window, a browser tab). Can be disabled entirely with
 `opts.reveal = false`.
 
+A buffer whose file was never written has nothing to show: both commands
+start no program and say `file is not saved: <path>` (with open.nvim,
+`:OpenInBrowser` leaves that to it). Changes that are not saved do not
+matter to them; what opens is the file as it is on disk.
+
 ## Reveal in the system file manager
 
 - **Tab:** true

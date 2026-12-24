@@ -7,7 +7,17 @@
 
 return function(H)
   local reveal_op = require("buffer_ctx.ops.reveal")
-  local cwd = vim.fn.getcwd()
+  -- files that are there: a buffer without one has nothing to show
+  local root = vim.fn.tempname()
+  for _, file in ipairs({
+    "revealtest/thing.lua",
+    "revealtest2/page.html",
+    "revealtest3/page.html",
+    "revealtest4/page.html",
+  }) do
+    vim.fn.mkdir(vim.fs.dirname(root .. "/lua/" .. file), "p")
+    vim.fn.writefile({ "x" }, root .. "/lua/" .. file)
+  end
 
   ---@internal
   ---Run `fn()` with `require(name)` intercepted, restoring the real module
@@ -57,7 +67,7 @@ return function(H)
   H.match(unnamed_err, "unnamed buffer", "reveal.fm names the unnamed-buffer error")
 
   -- ── fm(): lib.nvim's reveal_in_fm is called with the buffer's abs path ──
-  H.scratch(cwd .. "/lua/revealtest/thing.lua")
+  H.scratch(root .. "/lua/revealtest/thing.lua")
   do
     local seen_target
     with_module("lib.nvim.cross.reveal_in_fm", function(target)
@@ -76,6 +86,42 @@ return function(H)
       (seen_target or ""):match("^%a:[/\\]") or (seen_target or ""):sub(1, 1) == "/",
       "reveal.fm passes an absolute path"
     )
+  end
+
+  -- ── a buffer whose file is not on disk: nothing is started, the message says why ──
+  do
+    local on_disk = vim.api.nvim_get_current_buf()
+    local started = {}
+    local function record(path)
+      started[#started + 1] = path
+      return true
+    end
+    local original_ui_open = vim.ui.open
+    vim.ui.open = record
+    with_module("open", false, function()
+      with_module("lib.nvim.cross.reveal_in_fm", record, function()
+        with_module("lib.nvim.cross.open_default", record, function()
+          H.scratch(root .. "/lua/new page.html")
+          for _, action in ipairs({ "fm", "browser" }) do
+            local ok, err = reveal_op[action]()
+            H.eq(ok, false, "reveal." .. action .. " on a file that was never written fails")
+            H.match(
+              err or "",
+              "file is not saved: .*new page%.html$",
+              "reveal." .. action .. " says so"
+            )
+          end
+          H.eq(#started, 0, "and starts no program")
+
+          vim.api.nvim_buf_set_name(0, "https://example.test/a?b=1")
+          H.eq(reveal_op.browser(), true, "a buffer named by a URL still opens")
+          H.eq(started[1], "https://example.test/a?b=1", "as the URL it is")
+          H.eq(reveal_op.fm(), false, "the file manager has nothing to show for it")
+        end)
+      end)
+    end)
+    vim.ui.open = original_ui_open
+    vim.api.nvim_set_current_buf(on_disk)
   end
 
   -- ── fm(): a failing reveal_in_fm is reported back verbatim ─────────────
@@ -145,7 +191,7 @@ return function(H)
 
   -- ── browser(): open.nvim absent, falls back to vim.ui.open ──────────────
   with_module("open", false, function()
-    H.scratch(cwd .. "/lua/revealtest2/page.html")
+    H.scratch(root .. "/lua/revealtest2/page.html")
 
     local seen_path
     local original_ui_open = vim.ui.open
@@ -173,7 +219,7 @@ return function(H)
 
   -- ── browser(): vim.ui.open fallback reports a nil-SystemObj failure ─────
   with_module("open", false, function()
-    H.scratch(cwd .. "/lua/revealtest3/page.html")
+    H.scratch(root .. "/lua/revealtest3/page.html")
     local original_ui_open = vim.ui.open
     local real_has = vim.fn.has
     ---@diagnostic disable-next-line: duplicate-set-field
@@ -212,7 +258,7 @@ return function(H)
 
   -- ── browser(): neither open.nvim nor vim.ui.open available ──────────────
   with_module("open", false, function()
-    H.scratch(cwd .. "/lua/revealtest4/page.html")
+    H.scratch(root .. "/lua/revealtest4/page.html")
     local original_ui_open = vim.ui.open
     local real_has = vim.fn.has
     ---@diagnostic disable-next-line: duplicate-set-field
