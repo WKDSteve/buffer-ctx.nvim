@@ -196,7 +196,8 @@ local function change_case(text, mode)
         -- a quotation mark, a dash or an arrow of several bytes ends a word, it is no letter
         local letter = #c > 1 and vim.fn.charclass(c) >= 2 or c:match("^%a") ~= nil
         local out = letter and (in_word and lower(c) or upper(c)) or c
-        in_word = letter or (in_word and c:match("^[%w_']") ~= nil)
+        -- the typographic apostrophe, as in "don’t", stays inside a word like the plain one
+        in_word = letter or (in_word and (c == "’" or c:match("^[%w_']") ~= nil))
         return out
       end)
     )

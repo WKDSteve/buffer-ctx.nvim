@@ -20,6 +20,11 @@ return function(H)
     "„Wort“ A→B X–Y O'neil A1b",
     "title: marks"
   )
+  H.eq(
+    run("case title", { "don’t ‘it’ x" }),
+    "Don’t ‘It’ X",
+    "title: typographic apostrophe"
+  )
   H.eq(run("case sentence", { text }), "Grün über don't. Ähnlich 3.5 x", "sentence")
   H.eq(
     run("case sentence", { "a!  b? c", " d" }),
