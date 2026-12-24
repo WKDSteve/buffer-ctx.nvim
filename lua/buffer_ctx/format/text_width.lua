@@ -164,7 +164,9 @@ function M.reflow_buffer(bufnr, width)
   end
   local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
   local new_lines = reflow_lines_region(lines, width)
-  vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, new_lines)
+  if not vim.deep_equal(lines, new_lines) then
+    vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, new_lines)
+  end
   return true, nil
 end
 
@@ -190,7 +192,9 @@ function M.reflow_range(bufnr, start_line, end_line, width)
   end
   local region = vim.api.nvim_buf_get_lines(bufnr, start_line - 1, end_line, false)
   local new_region = reflow_lines_region(region, width)
-  vim.api.nvim_buf_set_lines(bufnr, start_line - 1, end_line, false, new_region)
+  if not vim.deep_equal(region, new_region) then
+    vim.api.nvim_buf_set_lines(bufnr, start_line - 1, end_line, false, new_region)
+  end
   return true, nil
 end
 
