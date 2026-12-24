@@ -1,6 +1,6 @@
 -- Live check: `:Insert imagepaste` without images.nvim and up to its door with one (task
 -- buffer-ctx.nvim/testblatt-bindings-checkliste; section 3b of ALL/manual-test-checklists/buffer-ctx.md). A real image
--- on a real clipboard is for a person: the stub stands in for images.nvim, which reads the OS clipboard.
+-- on a stand-in clipboard is in bctx-imagepaste-images: here a stub stands in for images.nvim.
 return {
   id = "bctx.imagepaste",
   feature = "bctx.imagepaste",
@@ -56,10 +56,5 @@ return {
       expect = [[#vim.tbl_filter(function(c) return c:find("^path=") ~= nil end, vim.fn.getcompletion("Insert imagepaste path=", "cmdline")) == 3]],
       note = "<Tab> after path= completes the three values",
     },
-  },
-  manual = {
-    "With images.nvim and an image in the OS clipboard: :Insert imagepaste writes the file, its link appears at the cursor",
-    "The same with a name (:Insert imagepaste shot-01, no prompt) and with path=absolute|relative|repos: the link follows",
-    "With images.nvim and no image in the clipboard: images.nvim reports that itself, buffer-ctx adds nothing",
   },
 }
