@@ -44,13 +44,48 @@ end
 ---@param line string
 ---@return string
 local function strip_tabstops(line)
-  -- Choice syntax first: its inner text contains commas that the placeholder
-  -- pattern below would otherwise keep verbatim.
-  line = line:gsub("%${%d+|([^,|]*)[^|]*|}", "%1")
-  line = line:gsub("%${%d+:([^}]*)}", "%1")
-  line = line:gsub("%${%d+}", "")
-  line = line:gsub("%$%d+", "")
-  return line
+  local pos = 1
+  ---@param nested boolean # stop behind the `}` that closes a placeholder
+  ---@return string text
+  ---@return boolean closed
+  local function parse(nested)
+    local out = {}
+    while pos <= #line do
+      local c = line:sub(pos, pos)
+      local escaped = line:match("^\\([$}\\])", pos)
+      local stop = line:match("^%$%d+()", pos)
+      local open, after = line:match("^%${%d+([:|}])()", pos)
+      if escaped then
+        out[#out + 1] = escaped
+        pos = pos + 2
+      elseif stop then
+        pos = stop
+      elseif open == "}" then
+        pos = after
+      elseif open == "|" and line:find("|}", after, true) then
+        local close = line:find("|}", after, true)
+        out[#out + 1] = line:sub(after, close - 1):match("^[^,]*")
+        pos = close + 2
+      elseif open == ":" or (nested and line:sub(pos, pos + 1) == "${") then
+        local start = pos
+        pos = open == ":" and after or pos + 2
+        local inner, closed = parse(true)
+        if not closed then
+          out[#out + 1] = line:sub(start)
+        else
+          out[#out + 1] = open == ":" and inner or ("${" .. inner .. "}")
+        end
+      elseif nested and c == "}" then
+        pos = pos + 1
+        return table.concat(out), true
+      else
+        out[#out + 1] = c
+        pos = pos + 1
+      end
+    end
+    return table.concat(out), false
+  end
+  return (parse(false))
 end
 
 ---@internal
