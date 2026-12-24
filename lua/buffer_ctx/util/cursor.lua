@@ -25,7 +25,12 @@ function M.insert_text(text, opts)
   local row, col = cursor[1], cursor[2]
   local line = api.nvim_get_current_line()
   col = math.min(col, #line)
-  api.nvim_set_current_line(line:sub(1, col) .. text .. line:sub(col + 1))
+  local parts = vim.split(text, "\n", { plain = true })
+  api.nvim_buf_set_text(0, row - 1, col, row - 1, col, parts)
+  if #parts > 1 then
+    api.nvim_win_set_cursor(win, { row + #parts - 1, #parts[#parts] })
+    return
+  end
   if opts and opts.link then
     local ok, link_cursor = pcall(require, "lib.nvim.markdown.link_cursor")
     if ok and link_cursor.place(win, row - 1, col, text) then
@@ -50,6 +55,7 @@ function M.insert_lines(lines)
   if not api.nvim_buf_is_valid(bufnr) then
     return
   end
+  lines = vim.split(table.concat(lines, "\n"), "\n", { plain = true }) -- an entry may hold several lines
   api.nvim_buf_set_lines(bufnr, row, row, false, lines)
   api.nvim_win_set_cursor(win, { row + #lines + 1, 0 })
 end
