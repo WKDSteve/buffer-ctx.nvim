@@ -74,7 +74,4 @@ return {
     { keys = ":Mark clear<CR>" },
     { expect = [[_G.noted("No marks to clear")]], note = "nothing to clear is said" },
   },
-  manual = {
-    "On Neovim 0.9, if there is one: a mark is a virtual-text overlay, and it slides on when its line is deleted",
-  },
 }

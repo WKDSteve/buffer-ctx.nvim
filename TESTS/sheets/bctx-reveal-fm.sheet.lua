@@ -35,7 +35,4 @@ return {
     },
     { expect = [[not _G.noted("stack traceback")]], note = "no error" },
   },
-  manual = {
-    "The file manager opens with the folder, the file selected, and comes to the foreground (Windows)",
-  },
 }

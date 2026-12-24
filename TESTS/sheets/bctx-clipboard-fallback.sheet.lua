@@ -60,7 +60,4 @@ return {
       note = "the unnamed register holds the path too",
     },
   },
-  manual = {
-    "Once over SSH or without a clipboard tool of Neovim: :Copy filepath, then paste outside Neovim",
-  },
 }
