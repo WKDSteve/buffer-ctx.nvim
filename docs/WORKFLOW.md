@@ -73,7 +73,7 @@ outright on `BufDelete`/`BufWipeout` (see
 are gone; do the yank before you do, not after.
 
 One genuine gotcha inherited from the underlying extmark API: on Neovim 0.9
-(still the plugin's documented floor), deleting a marked line doesn't
+(below the plugin's documented minimum, 0.11), deleting a marked line doesn't
 delete its mark — the mark slides onto the line that took its place. On
 0.10+ this is exact (the mark is deleted outright with the line). If you're
 still on 0.9 and just deleted a marked line, glance at `:Mark yank`'s
