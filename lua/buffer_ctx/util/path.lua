@@ -79,21 +79,11 @@ function M.pick_depth(path, count)
   return result
 end
 
----Return `abs_path`'s remainder after stripping `root`, or nil when
----`abs_path` does not live under `root` (also nil when `root` is nil, empty,
----or not a string). A trailing separator on `root` is ignored, and the
----comparison folds case on Windows (see `IS_WINDOWS` above). This is the one
----place mode="nvim"/"repos"/"env" in ops/filepath.lua and
----`is_inside_nvim_config` below all do their root matching, instead of each
----reimplementing (and subtly diverging on) the same prefix check.
 ---@param abs_path string
----@param root string|nil
----@return string|nil rest  "" when abs_path == root, nil when not under root
----@return integer|nil root_len  length of the normalized, matched root
-function M.strip_root(abs_path, root)
-  if type(root) ~= "string" or root == "" then
-    return nil
-  end
+---@param root string
+---@return string|nil rest
+---@return integer|nil root_len
+local function strip_spelled(abs_path, root)
   local norm_path = abs_path:gsub("\\", "/")
   local norm_root = (root:gsub("\\", "/")):gsub("/+$", "")
   if norm_root == "" then
@@ -108,6 +98,34 @@ function M.strip_root(abs_path, root)
   end
   if folded_path:sub(1, #folded_root + 1) == folded_root .. "/" then
     return norm_path:sub(#norm_root + 2), #norm_root
+  end
+  return nil
+end
+
+---Return `abs_path`'s remainder after stripping `root`, or nil when
+---`abs_path` does not live under `root` (also nil when `root` is nil, empty,
+---or not a string). A trailing separator on `root` is ignored, and the
+---comparison folds case on Windows (see `IS_WINDOWS` above). This is the one
+---place mode="nvim"/"repos"/"env" in ops/filepath.lua and
+---`is_inside_nvim_config` below all do their root matching, instead of each
+---reimplementing (and subtly diverging on) the same prefix check.
+---A root that is a link (`~/.config/nvim` into a dotfiles folder) matches by
+---its real path too: Neovim names a buffer by the real folder.
+---@param abs_path string
+---@param root string|nil
+---@return string|nil rest  "" when abs_path == root, nil when not under root
+---@return integer|nil root_len  length of the normalized, matched root
+function M.strip_root(abs_path, root)
+  if type(root) ~= "string" or root == "" then
+    return nil
+  end
+  local rest, len = strip_spelled(abs_path, root)
+  if rest then
+    return rest, len
+  end
+  local real = vim.uv.fs_realpath(root)
+  if real and real ~= root then
+    return strip_spelled(abs_path, real)
   end
   return nil
 end
