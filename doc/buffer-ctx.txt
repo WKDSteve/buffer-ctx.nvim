@@ -1065,4 +1065,40 @@ Checks:
 Module load order: util → ops → commands/format/mark → bindings → init
 
 ==============================================================================
+
+==============================================================================
+COMMAND TAGS                                         *buffer-ctx-command-tags*
+
+                                                       *:CopyFilepathAbsolute*
+:CopyFilepathAbsolute
+    Copy the absolute file path.
+
+                                                       *:CopyFilepathRelative*
+:CopyFilepathRelative
+    Copy the path relative to the working directory.
+
+                                                          *:CopyFilepathRepos*
+:CopyFilepathRepos
+    Copy the path relative to $REPOS_DIR.
+
+                                                            *:CopyFilepathEnv*
+:CopyFilepathEnv
+    Copy the path with $REPOS_DIR and $NVIM_CONFIG_DIR folded in.
+
+                                                             *:MarkLineToggle*
+:MarkLineToggle
+    Toggle the mark on the current line.
+
+                                                              *:MarkLinesYank*
+:MarkLinesYank
+    Yank all marked lines.
+
+                                                                     *:Format*
+:Format
+    Format operations (the command name is configurable).
+
+                                                                       *:Mark*
+:Mark
+    Line marks: toggle and yank (the command name is configurable).
+
 vim:tw=78:ts=8:noet:ft=help:norl:
