@@ -63,25 +63,36 @@ end
 ---@param numeric boolean
 ---@return string[]
 local function sort_lines(lines, reverse, ignore_case, numeric)
-  local sorted = vim.deepcopy(lines)
-  table.sort(sorted, function(a, b)
-    local va = ignore_case and a:lower() or a
-    local vb = ignore_case and b:lower() or b
-    if numeric then
-      local na = tonumber(va:match("^%s*(%d+)"))
-      local nb = tonumber(vb:match("^%s*(%d+)"))
-      if na and nb then
-        if reverse then
-          return na > nb
-        end
-        return na < nb
-      end
+  ---@type { line: string, key: string, num: number|nil, at: integer }[]
+  local rows = {}
+  for i, line in ipairs(lines) do
+    local key = ignore_case and vim.fn.tolower(line) or line
+    rows[i] = {
+      line = line,
+      key = key,
+      num = numeric and tonumber(line:match("^%s*([+-]?%d+%.?%d*)")) or nil,
+      at = i,
+    }
+  end
+  -- One order for all pairs, or `table.sort` gives up ("invalid order function"): lines with a number come first, and
+  -- lines that count as equal keep the order they had.
+  table.sort(rows, function(a, b)
+    if (a.num == nil) ~= (b.num == nil) then
+      return (a.num ~= nil) ~= reverse
+    end
+    local va, vb = a.num or a.key, b.num or b.key
+    if va == vb then
+      return a.at < b.at
     end
     if reverse then
       return va > vb
     end
     return va < vb
   end)
+  local sorted = {}
+  for i, row in ipairs(rows) do
+    sorted[i] = row.line
+  end
   return sorted
 end
 
