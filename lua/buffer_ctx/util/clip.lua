@@ -27,7 +27,7 @@ end
 ---@param text string
 ---@return string
 local function preview_of(text)
-  return #text > 60 and (text:sub(1, 57) .. "...") or text
+  return vim.fn.strchars(text) > 60 and (vim.fn.strcharpart(text, 0, 57) .. "...") or text
 end
 
 ---@internal
