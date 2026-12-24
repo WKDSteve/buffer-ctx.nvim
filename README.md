@@ -58,6 +58,7 @@ each page answers.
 - [Architecture](docs/architecture.md) — source tree layout and module responsibilities.
 - [Health check](docs/health.md) — what `:checkhealth buffer_ctx` reports, section by section.
 - [Contributing](docs/CONTRIBUTING.md) — ground rules and project layout.
+- [Glossary](docs/GLOSSARY.md) — the words this plugin uses, with references.
 - [Feedback](https://github.com/WKDSteve/buffer-ctx.nvim/issues) — bugs, features, questions.
 - [Tests](TESTS/README.md) — how to run the spec suite.
 
