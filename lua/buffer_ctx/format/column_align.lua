@@ -280,7 +280,7 @@ function M.align_interactive()
     notify.error("No valid visual selection found")
     return
   end
-  local release = hold.hold(buf, { sel.start_line - 1, 0 }, { sel.end_line - 1, #last_line })
+  local release = hold(buf, { sel.start_line - 1, 0 }, { sel.end_line - 1, #last_line })
 
   ---@param target_col integer
   ---@param fill_char string
