@@ -18,6 +18,19 @@ local M = {}
 -- lib.lua.strings.case.change_case's "sentence" mode does not (it only
 -- capitalizes the very first letter) — a real capability this module would
 -- lose for any multi-sentence buffer content.
+---Write lines back only when they differ: an equal write still marks the buffer as changed, adds an undo step and
+---takes the marks and signs of every line with it.
+---@param bufnr integer
+---@param s integer
+---@param e integer
+---@param old string[]
+---@param new string[]
+local function write_changed(bufnr, s, e, old, new)
+  if not vim.deep_equal(old, new) then
+    api.nvim_buf_set_lines(bufnr, s - 1, e, false, new)
+  end
+end
+
 local ok_lib_case, lib_change_case = pcall(require, "lib.lua.strings.case")
 
 -- ─────────────────────────────────────────────────────────────────────────────
@@ -39,7 +52,7 @@ local function trim_whitespace(bufnr, s, e)
       modified = modified + 1
     end
   end
-  api.nvim_buf_set_lines(bufnr, s - 1, e, false, new_lines)
+  write_changed(bufnr, s, e, lines, new_lines)
   return modified
 end
 
@@ -281,7 +294,7 @@ function M.register_subcommands(register_fn)
       local buf = api.nvim_get_current_buf()
       local s, e = resolve_range(buf, ctx)
       local lines = api.nvim_buf_get_lines(buf, s - 1, e, false)
-      api.nvim_buf_set_lines(buf, s - 1, e, false, sort_lines(lines, reverse, ignore_case, numeric))
+      write_changed(buf, s, e, lines, sort_lines(lines, reverse, ignore_case, numeric))
       if ctx then
         notify.info(string.format("Sorted lines %d-%d", s, e))
       else
@@ -311,7 +324,7 @@ function M.register_subcommands(register_fn)
       local s, e = resolve_range(buf, ctx)
       local lines = api.nvim_buf_get_lines(buf, s - 1, e, false)
       local uniq, removed = unique_lines(lines, ignore_case)
-      api.nvim_buf_set_lines(buf, s - 1, e, false, uniq)
+      write_changed(buf, s, e, lines, uniq)
       notify.info(string.format("Removed %d duplicate line(s)", removed))
     end,
     complete = function(arg_lead)
@@ -348,7 +361,7 @@ function M.register_subcommands(register_fn)
       for _, line in ipairs(lines) do
         new_lines[#new_lines + 1] = change_case(line, mode)
       end
-      api.nvim_buf_set_lines(buf, s - 1, e, false, new_lines)
+      write_changed(buf, s, e, lines, new_lines)
       notify.info(string.format("Changed to %s case", mode))
     end,
     complete = function()
@@ -379,7 +392,7 @@ function M.register_subcommands(register_fn)
       local buf = api.nvim_get_current_buf()
       local s, e = resolve_range(buf, ctx)
       local lines = api.nvim_buf_get_lines(buf, s - 1, e, false)
-      api.nvim_buf_set_lines(buf, s - 1, e, false, fix_indentation(lines, use_spaces, width))
+      write_changed(buf, s, e, lines, fix_indentation(lines, use_spaces, width))
       notify.info(
         string.format("Fixed indentation (%s, width=%d)", use_spaces and "spaces" or "tabs", width)
       )
