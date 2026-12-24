@@ -208,7 +208,8 @@ function M.format_tables_in_scope(opts)
     -- Pure ~/env expansion only -- no shell, no globbing, no Vim specials
     -- (%, #, <cfile>, <cword>), unlike vim.fn.expand() on this same
     -- user-typed scope=<...> token.
-    local path = expand_path(scope)
+    -- A file that has the very name (`$HOME.md`) is taken as it is.
+    local path = vim.fn.filereadable(scope) == 1 and scope or expand_path(scope)
     if vim.fn.filereadable(path) == 0 then
       return false, string.format("File not readable: %q", path)
     end
