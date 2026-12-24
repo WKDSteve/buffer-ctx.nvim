@@ -1,6 +1,6 @@
 -- Live check: `:Insert mdlink` with the real markdown.nvim (task buffer-ctx.nvim/testblatt-bindings-checkliste; section
 -- 3a of ALL/manual-test-checklists/buffer-ctx.md). Runs beside a sibling checkout of markdown.nvim; the CI checks one
--- out at a pinned commit (it has no ci-verified branch).
+-- out at its branch ci-verified.
 return {
   id = "bctx.mdlink-markdown",
   feature = "bctx.mdlink",

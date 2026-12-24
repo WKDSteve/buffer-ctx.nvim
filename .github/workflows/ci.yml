@@ -106,14 +106,13 @@ jobs:
           path: .deps/plenary.nvim
           # Pinned: third-party code runs inside the specs on the self-hosted runner. Bump on purpose.
           ref: 74b06c6c75e4eeb3108ec01852001636d85a932b
-      # only the test sheet bctx-mdlink-markdown loads it; markdown.nvim publishes no ci-verified yet
+      # only the test sheet bctx-mdlink-markdown loads it
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
           repository: WKDSteve/markdown.nvim
           path: .deps/markdown.nvim
-          # Pinned: a commit whose own CI was green (no ci-verified branch to follow). Bump on purpose.
-          ref: 88864df894a44e5f82a94cdcda27aad91e10b15f
+          ref: ci-verified
       # only the test sheet bctx-reveal-open loads it
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:

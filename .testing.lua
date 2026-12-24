@@ -91,8 +91,8 @@ return {
         },
         {
           repo = "WKDSteve/markdown.nvim",
-          ref = "88864df894a44e5f82a94cdcda27aad91e10b15f",
-          why = "only the test sheet bctx-mdlink-markdown loads it; markdown.nvim publishes no ci-verified yet",
+          ref = "ci-verified",
+          why = "only the test sheet bctx-mdlink-markdown loads it",
         },
         {
           repo = "WKDSteve/open.nvim",

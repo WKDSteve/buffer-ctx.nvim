@@ -1,6 +1,6 @@
 -- Live check: `:OpenInBrowser` with the real open.nvim (task buffer-ctx.nvim/manual-checklist-run; section 8 of
--- ALL/manual-test-checklists/buffer-ctx.md). Runs beside a sibling checkout of open.nvim; the CI checks one out at a
--- pinned commit (it has no ci-verified branch). What could start a program records its argv instead. An unnamed
+-- ALL/manual-test-checklists/buffer-ctx.md). Runs beside a sibling checkout of open.nvim; the CI checks one out at
+-- its branch ci-verified. What could start a program records its argv instead. An unnamed
 -- buffer gives a warning and starts nothing; a saved .html file goes to open.nvim's browser handler, which starts one
 -- program for that file, and open.nvim's target picker (switched on here) does not pop up. Whether the browser then
 -- really comes up is the operating system's part and stays for a person (bctx-reveal).
