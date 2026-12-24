@@ -397,6 +397,10 @@ function M.register_subcommands(register_fn)
       for _, arg in ipairs(args) do
         local w = tonumber(arg)
         if w then
+          if w < 1 or w ~= math.floor(w) then
+            notify.error("[indent] Width must be a positive integer")
+            return
+          end
           width = w
         end
       end
