@@ -16,7 +16,7 @@ still has to run.
 
 | Check | ok | warn / info |
 |---|---|---|
-| Neovim version | `>= 0.9` | warn: `0.9+ recommended` |
+| Neovim version | `>= 0.11` | warn: `0.11+ recommended` |
 | libuv | `vim.uv` or `vim.loop` present | warn: not found |
 | `vim.fn.setreg` | present (clipboard ops need it) | warn: unavailable |
 | Plugin guard | `vim.g.loaded_buffer_ctx` set | warn: `setup()` was never called |

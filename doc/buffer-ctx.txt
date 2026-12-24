@@ -70,7 +70,7 @@ out to the `git` executable. Every other subcommand is shell-free.
 ==============================================================================
 2. REQUIREMENTS                                    *buffer-ctx-requirements*
 
-  - Neovim 0.9 or later
+  - Neovim 0.11 or later
   - lib.nvim (https://github.com/WKDSteve/lib.nvim) — REQUIRED
     The `:Insert`/`:Copy`/`:Format`/`:Mark` command layer is built on
     `lib.nvim.bindings.usercmd.composer`. `notify`/`map` remain a soft dependency on
@@ -978,7 +978,7 @@ by Telescope itself, so the plugin works standalone without it.
 <
 
 Checks:
-  - Neovim >= 0.9
+  - Neovim >= 0.11
   - `vim.uv` / `vim.loop` available
   - `vim.fn.setreg` available
   - Plugin loaded (guard flag set)

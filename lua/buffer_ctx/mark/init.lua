@@ -132,7 +132,7 @@ end
 --
 --   sign_text/sign_hl_group — lets the sign-column rendering ride on the very
 --     same extmark that carries the identity, so there is exactly one
---     tracking mechanism. On 0.9 (still the documented floor) a real sign is
+--     tracking mechanism. On 0.9 (below the documented 0.11) a real sign is
 --     placed alongside, keyed by the extmark ID so the two stay addressable
 --     as one unit.
 --
