@@ -34,6 +34,7 @@ lib.nvim comes from `$LIB_NVIM_DIR`, else the sibling checkout `../lib.nvim`.
 | ------------------------ | ---------------------------------------------------------------------------------------------------------- |
 | `harness.lua`            | Shared assertions (`eq`, `ok`, `match`) and a `scratch(name, ft)` helper.                                  |
 | `path_spec.lua`          | `util/path.lua`: module path derivation, sep normalization, depth, cwd-relative, nvim-config detection.    |
+| `path_names_spec.lua`    | Real git: `[1].txt` beside `1.txt`, a linked file, a `$REPOS_DIR` that is a link, a file called `$HOME.md`. |
 | `ops_spec.lua`           | `ops/module.lua`, `ops/uuid.lua`, `ops/timestamp.lua`, `ops/env.lua`, `ops/location.lua`, `ops/filepath.lua` happy paths. |
 | `ops_edge_spec.lua`      | `ops/annotation.lua` (every type, incl. the `fn.input` fallbacks), `ops/git.lua` (every mode, real temp repos), and the unnamed-buffer / outside-`/lua/` / malformed-input error paths of `filepath`, `location`, `module` and `snippet`. |
 | `format_spec.lua`        | `format/filter_lines.lua`, `format/enum_lines.lua`, `format/table_fmt.lua`, `format/column_align.lua`, `format/text_width.lua`, and `format/misc.lua` via `:Format` subcommands (happy paths), plus a pinned multibyte-column regression in `column_align` (see Coverage below). |

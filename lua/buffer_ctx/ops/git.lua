@@ -20,7 +20,8 @@ local MODES = { hash = true, short = true, branch = true, tag = true }
 local function repo_dir()
   local name = api.nvim_buf_get_name(0)
   if name and name ~= "" then
-    local dir = fn.fnamemodify(name, ":p:h")
+    -- a linked file (dotfiles) belongs to the repository of the file it points at
+    local dir = fn.fnamemodify(vim.uv.fs_realpath(name) or name, ":p:h")
     if fn.isdirectory(dir) == 1 then
       return dir
     end

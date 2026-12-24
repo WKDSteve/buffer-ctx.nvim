@@ -128,7 +128,9 @@ local function remote_request(line1, line2)
   if fn.executable("git") == 0 then
     return nil, "git executable not found in PATH"
   end
+  -- a linked file (dotfiles) belongs to the repository of the file it points at
   local abs = fn.fnamemodify(name, ":p")
+  abs = vim.uv.fs_realpath(abs) or abs
   local dir = fn.fnamemodify(abs, ":h")
   if fn.isdirectory(dir) == 0 then
     dir = fn.getcwd()
@@ -215,11 +217,13 @@ local function remote_steps(req, job, done)
     return done(url, nil, warn)
   end
 
+  -- `[1].txt` is a name here, not a pattern that means `1.txt`
+  local spec = ":(literal)" .. req.abs
   job.all({
-    { "ls", { "ls-files", "--full-name", "-z", "--", req.abs } },
+    { "ls", { "ls-files", "--full-name", "-z", "--", spec } },
     {
       "st",
-      { "status", "--porcelain=v2", "--branch", "-z", "--untracked-files=no", "--", req.abs },
+      { "status", "--porcelain=v2", "--branch", "-z", "--untracked-files=no", "--", spec },
     },
   }, finish)
 end
