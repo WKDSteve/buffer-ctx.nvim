@@ -11,14 +11,14 @@ local api = vim.api
 ---@class BufferCtx.Place
 ---@field win integer
 ---@field buf integer
----@field release fun(): BufferCtx.Span|nil
+---@field release fun(): integer[]|nil
 
 ---The cursor as it is now, for an insert that waits for an answer (`insert_lines_at`).
 ---@return BufferCtx.Place
 function M.here()
   local win, buf = api.nvim_get_current_win(), api.nvim_get_current_buf()
   local cursor = api.nvim_win_get_cursor(win)
-  return { win = win, buf = buf, release = hold.hold(buf, { cursor[1] - 1, cursor[2] }) }
+  return { win = win, buf = buf, release = hold(buf, { cursor[1] - 1, cursor[2] }) }
 end
 
 ---Insert text at cursor position (inline within the current line).
