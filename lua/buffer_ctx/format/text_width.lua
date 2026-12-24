@@ -64,6 +64,13 @@ local function detect_prefixes(first_line)
 end
 
 ---@internal
+---@param line string
+---@return boolean
+local function is_bullet(line)
+  return line:match("^%s*[%-%*%+]%s") ~= nil
+end
+
+---@internal
 ---@param lines string[]
 ---@param width integer
 ---@return string[]
@@ -113,7 +120,10 @@ local function reflow_lines_region(lines, width)
       end
       i = j
     else
-      if #paragraph > 0 and (ln:match("^%s*[%-%*%+]%s") or ln:match("^%s*%d+[%.%)]%s")) then
+      -- As in Markdown, a number starts a list within a paragraph only with 1: `in` / `1984. He` is prose.
+      local number = ln:match("^%s*(%d+)[%.%)]%s")
+      local in_list = para_first and (is_bullet(para_first) or para_first:match("^%s*%d+[%.%)]%s"))
+      if #paragraph > 0 and (is_bullet(ln) or (number and (in_list or number == "1"))) then
         flush() -- the next list item
       end
       if #paragraph == 0 then

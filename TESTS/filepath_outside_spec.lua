@@ -3,6 +3,7 @@
 
 return function(H)
   if vim.fn.has("win32") == 1 then
+    print("n/a  a path without a drive is no whole path on Windows")
     return
   end
   local filepath = require("buffer_ctx.ops.filepath")

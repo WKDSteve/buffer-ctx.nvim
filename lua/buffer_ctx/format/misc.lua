@@ -11,13 +11,6 @@ local notify = require("buffer_ctx.util.notify")
 
 local M = {}
 
--- Soft dependency, matching util/notify.lua's convention: prefer lib.nvim's
--- upper/lower/title case transform when installed, fall back to a local
--- equivalent otherwise. "sentence" mode stays local unconditionally: it
--- handles multiple sentence boundaries ([.!?]\s+), which
--- lib.lua.strings.case.change_case's "sentence" mode does not (it only
--- capitalizes the very first letter) — a real capability this module would
--- lose for any multi-sentence buffer content.
 ---Write lines back only when they differ: an equal write still marks the buffer as changed, adds an undo step and
 ---takes the marks and signs of every line with it.
 ---@param bufnr integer
@@ -197,9 +190,14 @@ local function change_case(text, mode)
       end)
     )
   elseif mode == "title" then
+    local in_word = false
     return (
-      text:gsub("([%a\194-\244][\128-\191]*)([%w_'\128-\244]*)", function(head, rest)
-        return upper(head) .. lower(rest)
+      text:gsub("[%z\1-\127\194-\244][\128-\191]*", function(c)
+        -- a quotation mark, a dash or an arrow of several bytes ends a word, it is no letter
+        local letter = #c > 1 and vim.fn.charclass(c) >= 2 or c:match("^%a") ~= nil
+        local out = letter and (in_word and lower(c) or upper(c)) or c
+        in_word = letter or (in_word and c:match("^[%w_']") ~= nil)
+        return out
       end)
     )
   end

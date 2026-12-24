@@ -15,6 +15,11 @@ return function(H)
   H.eq(run("case upper", { text }), "GRÜN ÜBER DON'T. ÄHNLICH 3.5 X", "upper")
   H.eq(run("case lower", { text }), "grün über don't. ähnlich 3.5 x", "lower")
   H.eq(run("case title", { text }), "Grün Über Don't. Ähnlich 3.5 X", "title")
+  H.eq(
+    run("case title", { "„wort“ a→b x–y o'neil a1b" }),
+    "„Wort“ A→B X–Y O'neil A1b",
+    "title: marks"
+  )
   H.eq(run("case sentence", { text }), "Grün über don't. Ähnlich 3.5 x", "sentence")
   H.eq(
     run("case sentence", { "a!  b? c", " d" }),

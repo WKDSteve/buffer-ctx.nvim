@@ -18,6 +18,16 @@ return function(H)
     "items"
   )
   H.eq(
+    reflow(40, { "born in", "1984. He left" }),
+    "born in 1984. He left",
+    "a year is no list item"
+  )
+  H.eq(
+    reflow(40, { "1. a", "2. b", "items:", "1. c" }),
+    "1. a|2. b items:|1. c",
+    "numbers in a list"
+  )
+  H.eq(
     reflow(12, { "- https://example.com/long more words" }),
     "- https://example.com/long|  more words",
     "long word"
