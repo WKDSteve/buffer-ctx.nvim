@@ -86,7 +86,7 @@ function M.get_path(opts)
 
   local rejoins_with_slash = format == "unix"
     or (format == "system" and package.config:sub(1, 1) == "/")
-  if opts.mode == "abs" and is_unix_root and rejoins_with_slash then
+  if is_unix_root and rejoins_with_slash then
     formatted = "/" .. formatted
   end
 
