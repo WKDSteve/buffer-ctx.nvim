@@ -19,6 +19,8 @@ return {
         _G.opened[#_G.opened + 1] = path
         return {}
       end
+      -- what :OpenInBrowser uses instead on Windows and WSL
+      package.loaded["lib.nvim.cross.open_default"] = vim.ui.open
       require("buffer_ctx").setup({})
       _G.sandbox()
       _G.open("page.html", "<p>x</p>")
@@ -34,7 +36,10 @@ return {
 
     { expect = [[not pcall(require, "open")]], note = "no open.nvim" },
     { keys = ":OpenInBrowser<CR>" },
-    { expect = [[_G.same(_G.opened[1])]], note = "the fallback: vim.ui.open with the file" },
+    {
+      expect = [[_G.same(_G.opened[1])]],
+      note = "the fallback: the opener of the system with the file",
+    },
     { keys = " ob" },
     { expect = [[_G.same(_G.opened[2])]], note = "<leader>ob: the same" },
     { lua = [[_G.open("notes.md", "x")]], note = "not an HTML file" },
