@@ -21,6 +21,11 @@ return {
   steps = {
     {
       lua = [[vim.g.mapleader = " "
+      if vim.fn.has("win32") == 1 or vim.fn.has("wsl") == 1 then
+        -- lib.nvim starts rundll32.exe by its full path
+        local fixture = vim.fn.readfile("TESTS/sheets/fixtures/windows_stand_in_argv.lua")
+        assert(load(table.concat(fixture, "\n"), "=windows stand-in argv"))({ "powershell", "explorer", "rundll32" })
+      end
       require("buffer_ctx").setup({})
       _G.folder = vim.fs.normalize(vim.uv.fs_realpath(vim.fn.fnamemodify(vim.fn.tempname(), ":h"))) .. "/my pages"
       vim.fn.mkdir(_G.folder, "p")
