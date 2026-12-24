@@ -2,8 +2,24 @@
 --- Cursor-relative buffer insertion: inline text or whole lines.
 ---@see buffer_ctx.util.clip for the clipboard sink counterpart
 
+local hold = require("buffer_ctx.util.hold")
+local notify = require("buffer_ctx.util.notify")
+
 local M = {}
 local api = vim.api
+
+---@class BufferCtx.Place
+---@field win integer
+---@field buf integer
+---@field release fun(): BufferCtx.Span|nil
+
+---The cursor as it is now, for an insert that waits for an answer (`insert_lines_at`).
+---@return BufferCtx.Place
+function M.here()
+  local win, buf = api.nvim_get_current_win(), api.nvim_get_current_buf()
+  local cursor = api.nvim_win_get_cursor(win)
+  return { win = win, buf = buf, release = hold.hold(buf, { cursor[1] - 1, cursor[2] }) }
+end
 
 ---Insert text at cursor position (inline within the current line).
 ---With `opts.link` the text is a Markdown link and the cursor goes where the
@@ -58,6 +74,32 @@ function M.insert_lines(lines)
   lines = vim.split(table.concat(lines, "\n"), "\n", { plain = true }) -- an entry may hold several lines
   api.nvim_buf_set_lines(bufnr, row, row, false, lines)
   api.nvim_win_set_cursor(win, { row + #lines + 1, 0 })
+end
+
+---Insert lines before the row of `place`, whatever window is current by now; the
+---focus stays. When the place is gone or the buffer is not modifiable, nothing is
+---inserted: the lines go to the unnamed register and a message says so.
+---@param place BufferCtx.Place
+---@param lines string[]
+---@return boolean inserted
+function M.insert_lines_at(place, lines)
+  local at = place.release()
+  if not lines or #lines == 0 then
+    return false
+  end
+  lines = vim.split(table.concat(lines, "\n"), "\n", { plain = true })
+  if not at or not pcall(api.nvim_buf_set_lines, place.buf, at[1], at[1], false, lines) then
+    vim.fn.setreg('"', lines, "l")
+    notify.warn(
+      (at and "the buffer is not modifiable" or "the place it was asked for is gone")
+        .. ", nothing inserted: the text is in the unnamed register"
+    )
+    return false
+  end
+  if api.nvim_win_is_valid(place.win) and api.nvim_win_get_buf(place.win) == place.buf then
+    api.nvim_win_set_cursor(place.win, { at[1] + #lines + 1, 0 })
+  end
+  return true
 end
 
 return M

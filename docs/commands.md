@@ -343,6 +343,10 @@ Templates:
 :Copy   boilerplate html-figure intro     → copies <figure id="…"> to clipboard
 ```
 
+The text goes where the command was given, also when another window was entered
+while the picker or the form was open. When that line is gone by then, nothing is
+inserted: the text is in the unnamed register, and a message says so.
+
 With telescope.nvim installed, `:Telescope buffer_ctx boilerplate` offers the
 same list with a live preview of the lines each template would generate:
 
