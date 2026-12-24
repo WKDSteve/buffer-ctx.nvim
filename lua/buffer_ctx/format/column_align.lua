@@ -105,11 +105,12 @@ local function align_single_line(line_nr, start_col, end_col, target_col, fill_c
   end
 
   local selected_char, char_len = get_char_at_pos(line, start_col)
-  if end_col - start_col + 1 ~= char_len then
+  -- the mark sits on the first byte of the last character
+  if char_len == 0 or end_col < start_col or end_col >= start_col + char_len then
     return false, "Select exactly one character"
   end
 
-  local current_col = start_col + 1
+  local current_col = display_width(line:sub(1, start_col)) + 1
   if target_col <= current_col then
     return false, "Target column must be greater than current position"
   end
@@ -129,7 +130,7 @@ local function align_single_line(line_nr, start_col, end_col, target_col, fill_c
     return false, "Failed to update buffer"
   end
 
-  api.nvim_win_set_cursor(0, { line_nr, target_col - 1 })
+  api.nvim_win_set_cursor(0, { line_nr, #before + #fill })
   return true, nil
 end
 
@@ -147,12 +148,22 @@ local function align_block_lines(start_line, end_line, col, target_col, fill_cha
     return false, "Failed to read lines"
   end
 
+  -- A block is a screen column: the same place is another byte in a line with umlauts.
+  local screen_col = display_width(lines[1]:sub(1, col))
   local new_lines = {}
   local modified = 0
   for i, line in ipairs(lines) do
+    col = 0
+    while col < #line do
+      local _, len = get_char_at_pos(line, col)
+      if display_width(line:sub(1, col + len)) > screen_col then
+        break
+      end
+      col = col + len
+    end
     if #line > col then
       local selected_char, char_len = get_char_at_pos(line, col)
-      local current_col = col + 1
+      local current_col = display_width(line:sub(1, col)) + 1
       if target_col > current_col then
         local fill = string.rep(fill_char, target_col - current_col)
         local before = line:sub(1, col)
