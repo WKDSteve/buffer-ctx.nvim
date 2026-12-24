@@ -72,6 +72,7 @@ lua/buffer_ctx/
   util/
     clip.lua               clipboard sink, unnamed-register fallback; status only, never notifies
     cursor.lua             cursor-relative buffer insertion (inline text or whole lines)
+    hold.lua               a place in a buffer, remembered while a prompt is open
     map.lua                keymap wrapper; upgrades to lib.nvim's map helper when present
     notify.lua             "[buffer-ctx] "-prefixed vim.notify wrapper; lib.nvim soft dep
     path.lua               pure path helpers: module-path derivation, cwd-relative, depth-slicing

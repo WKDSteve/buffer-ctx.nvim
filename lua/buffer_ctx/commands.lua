@@ -111,12 +111,50 @@ end
 ---@internal
 ---@param lines string[]
 ---@param sink BufferCtx.Sink
-local function sink_lines(lines, sink)
+---@param place? BufferCtx.Place  where an insert was asked for, when a prompt was open since
+local function sink_lines(lines, sink, place)
   if sink == "clip" then
     cancel("clip")
     clip.copy(table.concat(lines, "\n"), report_copy)
+  elseif place then
+    cursor.insert_lines_at(place, lines)
   else
     cursor.insert_lines(lines)
+  end
+end
+
+---@internal
+---Generate a boilerplate template and route it to the sink. An interactive one
+---asks in a form first.
+---@param key string
+---@param name string|nil
+---@param sink BufferCtx.Sink
+---@param place BufferCtx.Place|nil  where to insert it (nil for the clipboard)
+local function sink_template(key, name, sink, place)
+  local function run()
+    boiler.get_async(key, name, function(lines, err, cancelled)
+      if lines then
+        sink_lines(lines, sink, place)
+        return
+      end
+      if place then
+        place.release()
+      end
+      if not cancelled then
+        notify.error(err or "boilerplate failed")
+      end
+    end)
+  end
+  -- a template reads the name of the current buffer; a form has to open outside of the call
+  if
+    place
+    and not boiler.is_interactive(key)
+    and vim.api.nvim_get_current_buf() ~= place.buf
+    and vim.api.nvim_buf_is_loaded(place.buf)
+  then
+    vim.api.nvim_buf_call(place.buf, run)
+  else
+    run()
   end
 end
 
@@ -324,20 +362,33 @@ local DISPATCH = {
         notify.error("no snippets configured (snippets = { paths = {…} })")
         return
       end
+      local place = sink ~= "clip" and cursor.here() or nil
       local function on_choice(choice)
-        if not choice then
+        local lines, err
+        if choice then
+          lines, err = snippet.get(choice)
+        end
+        if lines then
+          sink_lines(lines, sink, place)
           return
         end
-        local lines, err = snippet.get(choice)
-        if not lines then
+        if place then
+          place.release()
+        end
+        if choice then
           notify.error(err or "snippet failed")
-          return
         end
-        sink_lines(lines, sink)
       end
       local ok_kit, kit = resolve_kit()
       if ok_kit then
-        kit.select({ items = keys, title = "Snippet:", on_select = on_choice })
+        kit.select({
+          items = keys,
+          title = "Snippet:",
+          on_select = on_choice,
+          on_cancel = function()
+            on_choice(nil)
+          end,
+        })
       else
         vim.ui.select(keys, { prompt = "Snippet:" }, on_choice)
       end
@@ -432,38 +483,31 @@ local DISPATCH = {
       for i, item in ipairs(keys) do
         display[i] = string.format("%-22s %s", item, descs[item] or "")
       end
+      local place = sink ~= "clip" and cursor.here() or nil
       local function on_choice(_, idx)
-        local choice = keys[idx]
-        if not choice then
-          return
+        local choice = idx and keys[idx]
+        if choice then
+          sink_template(choice, nil, sink, place)
+        elseif place then
+          place.release()
         end
-        boiler.get_async(choice, nil, function(lines, err, cancelled)
-          if not lines then
-            if not cancelled then
-              notify.error(err or "boilerplate failed")
-            end
-            return
-          end
-          sink_lines(lines, sink)
-        end)
       end
       local ok_kit, kit = resolve_kit()
       if ok_kit then
-        kit.select({ items = display, title = "Boilerplate template:", on_select = on_choice })
+        kit.select({
+          items = display,
+          title = "Boilerplate template:",
+          on_select = on_choice,
+          on_cancel = function()
+            on_choice(nil, nil)
+          end,
+        })
       else
         vim.ui.select(display, { prompt = "Boilerplate template:" }, on_choice)
       end
       return
     end
-    boiler.get_async(key, name, function(lines, err, cancelled)
-      if not lines then
-        if not cancelled then
-          notify.error(err or "boilerplate failed")
-        end
-        return
-      end
-      sink_lines(lines, sink)
-    end)
+    sink_template(key, name, sink, sink ~= "clip" and cursor.here() or nil)
   end,
 }
 

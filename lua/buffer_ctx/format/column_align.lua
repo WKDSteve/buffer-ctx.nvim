@@ -3,6 +3,7 @@
 
 local api = vim.api
 
+local hold = require("buffer_ctx.util.hold")
 local notify = require("buffer_ctx.util.notify")
 
 local M = {}
@@ -192,7 +193,8 @@ end
 ---Align visually selected character(s) to `target_col`.
 ---@param target_col number
 ---@param fill_char  string|nil
-function M.align_to_column(target_col, fill_char)
+---@param held? table  The selection, when it was read before a prompt; else the one of the current buffer.
+function M.align_to_column(target_col, fill_char, held)
   if not target_col or type(target_col) ~= "number" or target_col < 1 then
     notify.error("Target column must be a positive integer")
     return
@@ -209,10 +211,14 @@ function M.align_to_column(target_col, fill_char)
 
   set_last(target_col, fill_char)
 
-  local valid, err, sel = validate_selection()
-  if not valid or not sel then
-    notify.error(err or "No valid visual selection found")
-    return
+  local sel = held
+  if not sel then
+    local _, err, current = validate_selection()
+    if not current then
+      notify.error(err or "No valid visual selection found")
+      return
+    end
+    sel = current
   end
 
   local success, align_err
@@ -239,42 +245,89 @@ end
 ---interactive path.
 ---@param prompt_opts { title: string, default: string }
 ---@param on_submit fun(value: string)
-local function prompt_input(prompt_opts, on_submit)
+---@param on_cancel fun()
+local function prompt_input(prompt_opts, on_submit, on_cancel)
   local ok_kit, kit = pcall(require, "ui.kit")
   if ok_kit then
-    kit.input({ title = prompt_opts.title, default = prompt_opts.default, on_submit = on_submit })
+    kit.input({
+      title = prompt_opts.title,
+      default = prompt_opts.default,
+      on_submit = on_submit,
+      on_cancel = on_cancel,
+    })
   else
     vim.ui.input({ prompt = prompt_opts.title, default = prompt_opts.default }, function(value)
-      -- vim.ui.input calls back with nil on <Esc>; kit.input's on_submit
-      -- only ever saw "" for that case, so normalize here too.
-      on_submit(value or "")
+      if value == nil then
+        on_cancel()
+      else
+        on_submit(value)
+      end
     end)
   end
 end
 
----Interactive alignment with prompts.
+---Interactive alignment with prompts. They stay open while another window is
+---entered: what is aligned is the selection they were opened for.
 function M.align_interactive()
+  local _, err, sel = validate_selection()
+  if not sel then
+    notify.error(err or "No valid visual selection found")
+    return
+  end
+  local win, buf = api.nvim_get_current_win(), api.nvim_get_current_buf()
+  local last_line = api.nvim_buf_get_lines(buf, sel.end_line - 1, sel.end_line, false)[1]
+  if not last_line then
+    notify.error("No valid visual selection found")
+    return
+  end
+  local release = hold.hold(buf, { sel.start_line - 1, 0 }, { sel.end_line - 1, #last_line })
+
+  ---@param target_col integer
+  ---@param fill_char string
+  local function align(target_col, fill_char)
+    local at = release()
+    -- a start behind column 0: text was put before the first line
+    if not at or at[2] ~= 0 then
+      notify.warn(
+        ("the selected lines were changed or their buffer was closed, nothing aligned (column %d, fill '%s')"):format(
+          target_col,
+          fill_char
+        )
+      )
+      return
+    end
+    sel.start_line, sel.end_line = at[1] + 1, at[3] + 1
+    local function run()
+      M.align_to_column(target_col, fill_char, sel)
+    end
+    if api.nvim_win_is_valid(win) and api.nvim_win_get_buf(win) == buf then
+      api.nvim_win_call(win, run)
+    else
+      api.nvim_buf_call(buf, run)
+    end
+  end
+
   local last_col, last_fill = get_last()
   prompt_input(
     { title = "Target column: ", default = tostring(last_col or "") },
     function(target_input)
-      if target_input == "" then
-        return
-      end
       local target_col = tonumber(target_input)
       if not target_col or target_col < 1 then
-        notify.error("Invalid column number")
+        release()
+        if target_input ~= "" then
+          notify.error("Invalid column number")
+        end
         return
       end
-      local fill_default = last_fill or " "
       prompt_input(
-        { title = "Fill character (default: space): ", default = fill_default },
+        { title = "Fill character (default: space): ", default = last_fill or " " },
         function(fill_input)
-          local fill_char = (fill_input == "") and " " or fill_input
-          M.align_to_column(target_col, fill_char)
-        end
+          align(target_col, (fill_input == "") and " " or fill_input)
+        end,
+        release
       )
-    end
+    end,
+    release
   )
 end
 

@@ -21,6 +21,7 @@ local action_state = require("telescope.actions.state")
 local previewers = require("telescope.previewers")
 
 local boiler = require("buffer_ctx.ops.boilerplate")
+local cursor = require("buffer_ctx.util.cursor")
 
 ---@internal
 ---Render a template's lines for the preview pane.
@@ -88,15 +89,18 @@ local function boilerplate_picker(opts)
           if not entry then
             return
           end
+          -- The form of an interactive template stays open while another window is entered.
+          local place = cursor.here()
           -- An interactive entry (guard-clause) asks in a kit.form and inserts when it is answered.
           boiler.get_async(entry.value, nil, function(lines, err, cancelled)
             if not lines then
+              place.release()
               if not cancelled then
                 require("buffer_ctx.util.notify").error(err or "boilerplate failed")
               end
               return
             end
-            require("buffer_ctx.util.cursor").insert_lines(lines)
+            cursor.insert_lines_at(place, lines)
           end)
         end)
         return true
