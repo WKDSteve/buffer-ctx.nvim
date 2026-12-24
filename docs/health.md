@@ -20,7 +20,7 @@ still has to run.
 | libuv | `vim.uv` or `vim.loop` present | warn: not found |
 | `vim.fn.setreg` | present (clipboard ops need it) | warn: unavailable |
 | Plugin guard | `vim.g.loaded_buffer_ctx` set | warn: `setup()` was never called |
-| lib.nvim (command layer) | detected — `:Insert`/`:Copy`/`:Format`/`:Mark` can register | warn: not found, commands will fail to register |
+| lib.nvim (command layer) | detected — `:Insert`/`:Copy`/`:Format`/`:Mark` can register | **error**: not found, commands will fail to register; or too old (no `lib.nvim.buffer.hold`), inserting will fail |
 | lib.nvim (notify) | detected — using `lib.nvim.notify` | info: using plain `vim.notify` |
 | lib.nvim (keymap) | detected — using `lib.nvim.bindings.keymap` | info: using plain `vim.keymap.set` |
 | which-key.nvim | detected — `<leader>cn` group label registered | info: not found, keymaps still work |

@@ -3,7 +3,7 @@
 
 local api = vim.api
 
-local hold = require("buffer_ctx.util.hold")
+local hold = require("lib.nvim.buffer.hold")
 local notify = require("buffer_ctx.util.notify")
 
 local M = {}

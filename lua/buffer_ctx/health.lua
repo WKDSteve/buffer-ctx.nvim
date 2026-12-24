@@ -39,6 +39,12 @@ function M.check()
   local composer_ok, composer_mod = pcall(require, "lib.nvim.bindings.usercmd.composer")
   if composer_ok then
     vim.health.ok("lib.nvim detected (:Insert/:Copy/:Format/:Mark command layer available)")
+    if not pcall(require, "lib.nvim.buffer.hold") then
+      vim.health.error(
+        "lib.nvim.buffer.hold not found -- this lib.nvim is too old, inserting will fail",
+        { 'Update "WKDSteve/lib.nvim"' }
+      )
+    end
   else
     vim.health.error(
       "lib.nvim not found — commands will fail to register",
