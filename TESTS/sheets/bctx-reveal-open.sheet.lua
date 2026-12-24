@@ -62,8 +62,8 @@ return {
     { wait = [[#_G.started == 1]], note = "one program starts" },
     { expect = [[_G.has(_G.started[1], "page.html")]], note = "for this file" },
     {
-      expect = [[vim.fn.has("win32") == 0 or _G.has(_G.started[1]:lower(), "explorer.exe file://")]],
-      note = "on Windows as a file:// URL through the shell, which picks the default browser",
+      expect = [[vim.fn.has("win32") == 0 or _G.has(_G.started[1]:lower(), "url.dll,fileprotocolhandler file://")]],
+      note = "on Windows as a file:// URL through rundll32, which picks the default browser",
     },
     { expect = [[_G.eq(_G.selects, 0)]], note = "no target picker" },
     {
