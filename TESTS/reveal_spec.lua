@@ -149,12 +149,18 @@ return function(H)
 
     local seen_path
     local original_ui_open = vim.ui.open
+    local real_has = vim.fn.has
+    ---@diagnostic disable-next-line: duplicate-set-field
+    vim.fn.has = function(feature) -- not Windows or WSL, where `vim.ui.open` is not used
+      return (feature == "win32" or feature == "wsl") and 0 or real_has(feature)
+    end
     vim.ui.open = function(path)
       seen_path = path
       return { pid = 123 }, nil
     end
     local ok, err = reveal_op.browser()
     vim.ui.open = original_ui_open
+    vim.fn.has = real_has
 
     H.eq(ok, true, "reveal.browser falls back to vim.ui.open when open.nvim is absent")
     H.eq(err, nil, "reveal.browser: no error on a successful vim.ui.open fallback")
@@ -169,11 +175,17 @@ return function(H)
   with_module("open", false, function()
     H.scratch(cwd .. "/lua/revealtest3/page.html")
     local original_ui_open = vim.ui.open
+    local real_has = vim.fn.has
+    ---@diagnostic disable-next-line: duplicate-set-field
+    vim.fn.has = function(feature) -- not Windows or WSL, where `vim.ui.open` is not used
+      return (feature == "win32" or feature == "wsl") and 0 or real_has(feature)
+    end
     vim.ui.open = function()
       return nil, "no default handler registered"
     end
     local ok, err = reveal_op.browser()
     vim.ui.open = original_ui_open
+    vim.fn.has = real_has
 
     H.eq(ok, false, "reveal.browser reports a vim.ui.open failure")
     H.eq(err, "no default handler registered", "reveal.browser forwards vim.ui.open's own error")
@@ -184,9 +196,15 @@ return function(H)
   with_module("open", false, function()
     H.scratch(nil)
     local original_ui_open = vim.ui.open
+    local real_has = vim.fn.has
+    ---@diagnostic disable-next-line: duplicate-set-field
+    vim.fn.has = function(feature) -- not Windows or WSL, where `vim.ui.open` is not used
+      return (feature == "win32" or feature == "wsl") and 0 or real_has(feature)
+    end
     vim.ui.open = nil
     local ok, err = reveal_op.browser()
     vim.ui.open = original_ui_open
+    vim.fn.has = real_has
 
     H.eq(ok, false, "reveal.browser on an unnamed buffer errors before touching vim.ui.open")
     H.match(err, "unnamed buffer", "reveal.browser names the unnamed-buffer error")
@@ -196,9 +214,15 @@ return function(H)
   with_module("open", false, function()
     H.scratch(cwd .. "/lua/revealtest4/page.html")
     local original_ui_open = vim.ui.open
+    local real_has = vim.fn.has
+    ---@diagnostic disable-next-line: duplicate-set-field
+    vim.fn.has = function(feature) -- not Windows or WSL, where `vim.ui.open` is not used
+      return (feature == "win32" or feature == "wsl") and 0 or real_has(feature)
+    end
     vim.ui.open = nil
     local ok, err = reveal_op.browser()
     vim.ui.open = original_ui_open
+    vim.fn.has = real_has
 
     H.eq(ok, false, "reveal.browser fails when neither open.nvim nor vim.ui.open exist")
     H.match(err, "vim%.ui%.open unavailable", "reveal.browser names the missing fallback")
