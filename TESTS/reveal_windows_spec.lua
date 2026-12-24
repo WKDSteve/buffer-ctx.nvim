@@ -69,7 +69,10 @@ return function(H)
     H.eq(ok, true, os_name .. ": opened " .. tostring(err))
     H.eq(#seen, 1, os_name .. ": one program")
     if os_name == "windows" then
-      H.ok(seen[1][1] == "explorer.exe" or seen[1][1] == "rundll32.exe", "windows: the program for files")
+      H.ok(
+        seen[1][1] == "explorer.exe" or seen[1][1] == "rundll32.exe",
+        "windows: the program for files"
+      )
       H.eq(seen[1][#seen[1]], (path:gsub("/", "\\")), "windows: the path as one argument")
     else
       H.eq(seen[1][1], "xdg-open", "linux: as before")
