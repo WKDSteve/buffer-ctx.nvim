@@ -15,44 +15,21 @@ local M = {}
 ---@return string[]
 local function wrap_words(words, width, first_prefix, cont_prefix)
   local out = {}
-  local cur_parts = (first_prefix and first_prefix ~= "") and { first_prefix } or {}
-  local cur_len = #(first_prefix or "")
+  local prefix = first_prefix or ""
+  local cur = nil ---@type string|nil -- the line being filled, nil before its first word
   for _, w in ipairs(words) do
-    local wlen = #w
-    if cur_len == 0 then
-      if wlen > width then
-        table.insert(out, w)
-      else
-        cur_parts = { w }
-        cur_len = wlen
-      end
+    if cur and vim.fn.strdisplaywidth(cur .. " " .. w) <= width then
+      cur = cur .. " " .. w
     else
-      -- The very first word placed right after `first_prefix` attaches
-      -- directly (the prefix already carries its own trailing space, if
-      -- any) -- same as how a wrapped continuation line attaches its
-      -- first word straight onto `cont_prefix` below, with no separator.
-      local at_prefix_start = #cur_parts == 1 and cur_parts[1] == first_prefix
-      local sep = at_prefix_start and 0 or 1
-      if cur_len + sep + wlen <= width then
-        if not at_prefix_start then
-          cur_parts[#cur_parts + 1] = " "
-        end
-        cur_parts[#cur_parts + 1] = w
-        cur_len = cur_len + sep + wlen
-      else
-        table.insert(out, table.concat(cur_parts))
-        cur_parts = { cont_prefix, w }
-        cur_len = #cont_prefix + wlen
-        if cur_len > width then
-          table.insert(out, table.concat(cur_parts))
-          cur_parts = {}
-          cur_len = 0
-        end
+      if cur then
+        out[#out + 1] = cur
+        prefix = cont_prefix or ""
       end
+      cur = prefix .. w -- a word that is too long stands alone, behind its prefix
     end
   end
-  if #cur_parts > 0 then
-    table.insert(out, table.concat(cur_parts))
+  if cur then
+    out[#out + 1] = cur
   end
   return out
 end
@@ -136,6 +113,9 @@ local function reflow_lines_region(lines, width)
       end
       i = j
     else
+      if #paragraph > 0 and (ln:match("^%s*[%-%*%+]%s") or ln:match("^%s*%d+[%.%)]%s")) then
+        flush() -- the next list item
+      end
       if #paragraph == 0 then
         para_first = ln
       end
