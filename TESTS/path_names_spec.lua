@@ -2,9 +2,12 @@
 -- `1.txt`, a file and a root reached through a link (dotfiles), a file called `$HOME.md`.
 
 return function(H)
-  if vim.fn.has("win32") == 1 or vim.fn.executable("git") == 0 then
+  if vim.fn.executable("git") == 0 then
+    print("n/a  git is not installed")
     return
   end
+  -- a link needs a privilege on Windows; the plain names below run there too
+  local windows = vim.fn.has("win32") == 1
   local location = require("buffer_ctx.ops.location")
   local filepath = require("buffer_ctx.ops.filepath")
 
@@ -30,7 +33,10 @@ return function(H)
   local function edit(path)
     -- one inode is one buffer: without this the linked file keeps its first name
     vim.cmd("silent! %bwipeout!")
-    vim.cmd("edit! " .. vim.fn.fnameescape(path))
+    -- by number: `:edit` would read `[1].txt` as a pattern on Windows
+    local buf = vim.fn.bufadd(path)
+    vim.fn.bufload(buf)
+    vim.api.nvim_set_current_buf(buf)
   end
 
   edit(repo .. "/sub/[1].txt")
@@ -40,22 +46,24 @@ return function(H)
     "location remote links [1].txt, not 1.txt"
   )
 
-  assert(vim.uv.fs_symlink(repo .. "/sub/1.txt", base .. "/linked.txt"))
-  edit(base .. "/linked.txt")
-  H.match(
-    tostring(location.get_remote(1, 1)),
-    vim.pesc("/sub/1.txt#L1"),
-    "location remote of a linked file"
-  )
-  H.eq(require("buffer_ctx.ops.git").get("branch"), "main", "git branch of a linked file")
+  if not windows then
+    assert(vim.uv.fs_symlink(repo .. "/sub/1.txt", base .. "/linked.txt"))
+    edit(base .. "/linked.txt")
+    H.match(
+      tostring(location.get_remote(1, 1)),
+      vim.pesc("/sub/1.txt#L1"),
+      "location remote of a linked file"
+    )
+    H.eq(require("buffer_ctx.ops.git").get("branch"), "main", "git branch of a linked file")
 
-  local saved = vim.env.REPOS_DIR
-  assert(vim.uv.fs_symlink(repo, base .. "/repos"))
-  vim.env.REPOS_DIR = base .. "/repos"
-  edit(repo .. "/sub/1.txt")
-  local got = filepath.get_path({ mode = "repos" })
-  vim.env.REPOS_DIR = saved
-  H.eq(got, "sub/1.txt", "a $REPOS_DIR that is a link")
+    local saved = vim.env.REPOS_DIR
+    assert(vim.uv.fs_symlink(repo, base .. "/repos"))
+    vim.env.REPOS_DIR = base .. "/repos"
+    edit(repo .. "/sub/1.txt")
+    local got = filepath.get_path({ mode = "repos" })
+    vim.env.REPOS_DIR = saved
+    H.eq(got, "sub/1.txt", "a $REPOS_DIR that is a link")
+  end
 
   local file = base .. "/$HOME.md"
   vim.fn.writefile({ "|a|b|", "|-|-|", "|1|2|" }, file)
