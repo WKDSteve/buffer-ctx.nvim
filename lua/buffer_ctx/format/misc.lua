@@ -31,8 +31,6 @@ local function write_changed(bufnr, s, e, old, new)
   end
 end
 
-local ok_lib_case, lib_change_case = pcall(require, "lib.lua.strings.case")
-
 -- ─────────────────────────────────────────────────────────────────────────────
 -- Implementations
 -- ─────────────────────────────────────────────────────────────────────────────
@@ -103,7 +101,7 @@ end
 local function unique_lines(lines, ignore_case)
   local seen, uniq, removed = {}, {}, 0
   for _, line in ipairs(lines) do
-    local key = ignore_case and line:lower() or line
+    local key = ignore_case and vim.fn.tolower(line) or line
     if not seen[key] then
       seen[key] = true
       uniq[#uniq + 1] = line
@@ -174,25 +172,36 @@ end
 ---@param mode string
 ---@return string
 local function change_case(text, mode)
-  if mode == "sentence" then
-    local r = text:lower()
-    r = r:gsub("^%l", string.upper)
-    r = r:gsub("([.!?]%s+)(%l)", function(p, l)
-      return p .. l:upper()
-    end)
-    return r
-  end
-  if ok_lib_case then
-    return lib_change_case.change_case(text, mode)
-  end
+  -- the Vim functions, not `string.upper`: those know ASCII letters only and leave "ü" as it is
+  local upper, lower = vim.fn.toupper, vim.fn.tolower
   if mode == "upper" then
-    return text:upper()
+    return upper(text)
   elseif mode == "lower" then
-    return text:lower()
+    return lower(text)
+  elseif mode == "sentence" then
+    local first = true -- the first character of the line
+    local start = true -- the next letter begins a sentence
+    local ended = false -- the last character was one that ends a sentence
+    return (
+      lower(text):gsub("[%z\1-\127\194-\244][\128-\191]*", function(c)
+        local was_start = start
+        if c:match("^%s") then
+          start = ended or (start and not first)
+          ended = false
+        else
+          start = false
+          ended = c:match("^[.!?]") ~= nil
+        end
+        first = false
+        return was_start and upper(c) or c
+      end)
+    )
   elseif mode == "title" then
-    return (text:gsub("(%a)([%w_']*)", function(f, r)
-      return f:upper() .. r:lower()
-    end))
+    return (
+      text:gsub("([%a\194-\244][\128-\191]*)([%w_'\128-\244]*)", function(head, rest)
+        return upper(head) .. lower(rest)
+      end)
+    )
   end
   return text
 end
