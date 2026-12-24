@@ -69,7 +69,8 @@ end
 ---
 ---Falls back to `vim.ui.open` (built into Neovim 0.10+) when open.nvim is
 ---absent -- it hands the path to the OS's default handler for it, a browser
----for an URL or an `.html` file among them.
+---for an URL or an `.html` file among them. On Windows and WSL
+---`lib.nvim.cross.open_default` does it.
 ---@return boolean ok
 ---@return string|nil err
 function M.browser()
@@ -91,6 +92,11 @@ function M.browser()
   local path, path_err = current_path()
   if not path then
     return false, path_err
+  end
+
+  -- On Windows and WSL the default command of `vim.ui.open` reads the path as command text.
+  if vim.fn.has("win32") == 1 or vim.fn.has("wsl") == 1 then
+    return require("lib.nvim.cross.open_default")(path)
   end
 
   if type(vim.ui.open) ~= "function" then
