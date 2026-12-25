@@ -64,8 +64,9 @@ style: `mdlink` (|:Insert-mdlink|, delegates to markdown.nvim,
 works under both commands) and `imagepaste` (|:Insert-imagepaste|, delegates
 to images.nvim, `:Insert`-only — see its own section for why).
 
-lib.nvim is the only required plugin. Pure Lua, except that `:Insert git` and
-|:Insert-location| `remote` run the `git` executable.
+lib.nvim is the only required plugin. Other programs run only for `git` and
+|:Insert-location| `remote` (the `git` executable), for a copy that needs the
+clipboard tool of the system, and for |:RevealInFm| and |:OpenInBrowser|.
 
 ==============================================================================
 2. REQUIREMENTS                                    *buffer-ctx-requirements*
