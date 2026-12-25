@@ -37,11 +37,15 @@ return {
       _G.go = function(name)
         vim.cmd("edit! " .. vim.fn.fnameescape("./" .. name))
       end
-      -- the last argument of every program started so far, as a path with forward slashes
+      -- the last argument of every program started so far, as a path with forward slashes; lib.nvim gives PowerShell
+      -- the text of a script in one argument, the path is the quoted `-Path` at its end
       _G.handed = function()
         local out = {}
         for _, c in ipairs(require("testing.fake_programs").read(vim.env.TESTING_FAKES)) do
-          for _, a in ipairs(c.argv) do
+          for i, a in ipairs(c.argv) do
+            if c.argv[i - 1] == "-Command" then
+              a = (a:match("\n} %-Path '([^\n]*)'[^'\n]*$") or ""):gsub("''", "'")
+            end
             local at = vim.fs.normalize(a):find("/my pages/", 1, true)
             if at then
               out[#out + 1] = vim.fs.normalize(a):sub(at + #"/my pages/")
