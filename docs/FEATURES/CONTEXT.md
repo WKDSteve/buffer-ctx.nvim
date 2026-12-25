@@ -10,14 +10,16 @@ clipboard (`:Copy`).
 ## Filepath
 
 Copies or inserts the current buffer's path in a chosen mode, format, and
-depth: cwd-relative (default), absolute, or `stdpath("config")`-relative,
+depth: cwd-relative (default), absolute, `stdpath("config")`-relative,
+`$REPOS_DIR`-relative or folded into a `$NAME/...` prefix (`env`),
 rendered as a unix/lua/win/system path, optionally truncated to the last
 N path segments.
 
 - **Module:** `ops/filepath.lua` (`get_path`, `parse_args`)
 - **Keymaps:** [`<leader>cnf`](../BINDINGS.md#keymaps)
 - **Usercmds:** `:Insert filepath`, `:Copy filepath`, plus the compat
-  aliases `:CopyFilepathAbsolute` / `:CopyFilepathRelative`
+  aliases `:CopyFilepathAbsolute` / `:CopyFilepathRelative` /
+  `:CopyFilepathRepos` / `:CopyFilepathEnv`
 
 ```
 :Copy filepath                 → "lua/buffer_ctx/ops/filepath.lua"

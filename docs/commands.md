@@ -29,8 +29,8 @@ optional):
 
 | Subcommand | Args | Result |
 |---|---|---|
-| `filepath` | `[cwd\|abs\|nvim\|nvim_module] [lua\|unix\|win\|system] [0-3]` | Path of current buffer |
-| `mdlink` | `[cwd\|abs\|nvim\|repos] [lua\|unix\|win\|system] [0-3]` | `[title](path)` for the current buffer |
+| `filepath` | `[cwd\|abs\|nvim\|repos\|env\|nvim_module] [lua\|unix\|win\|system] [0-3]` | Path of current buffer |
+| `mdlink` | `[cwd\|abs\|nvim\|repos\|env] [lua\|unix\|win\|system] [0-3]` | `[title](path)` for the current buffer |
 | `filename` | `[noext]` | Filename (with/without extension) |
 | `module` | `[require\|lua_ls\|js\|c\|generic]` | Lua `require(…)` or `---@module` |
 | `location` | `[cwd\|abs\|lua\|nvim\|repos\|env] [range]`, `remote [range]` | `path:line`, or `path:L1-L2` with `range`; `remote`: forge permalink |
@@ -63,7 +63,7 @@ Compat commands: `:MarkLineToggle` → `:Mark toggle`, `:MarkLinesYank` → `:Ma
 | Subcommand | Args | Action |
 |---|---|---|
 | `column <N> [fill]` | target column, fill char | Align visual selection to column — charwise/blockwise only, refused with a message on a linewise (`V`) selection, whose marks span column 0 to `MAXCOL` and give column alignment nothing to work with |
-| `table [ALIGN] [opts]` | `header=`, `cell=`, `skip=`, `scope=` | Format Markdown table(s). `scope=cwd` asks for confirmation once before rewriting every `*.md` file under cwd on disk (subdirectories included; hidden files and directories such as `.git/` or `.claude/` are skipped) |
+| `table [ALIGN] [opts]` | `header=`, `cell=`, `skip=`, `scope=` | Format Markdown table(s). `scope=` is `cursor` (default), `buffer`, `cwd` or a file path. `scope=cwd` asks for confirmation once before rewriting every `*.md` file under cwd on disk (subdirectories included; hidden files and directories such as `.git/` or `.claude/` are skipped) |
 | `textwidth <N\|max>` | number or `max` (window width) | Set `textwidth` and reflow text (range-aware) |
 | `filter [--remove] <pat>` | pattern(s) | Keep or remove matching lines of the whole buffer; refused with a range |
 | `enum [STYLE] [opts]` | `decimal`/`alpha`/`roman`, `sep=`, `start=`, `inline=` | Enumerate a given range, or the visual selection (range-aware) |
@@ -472,4 +472,4 @@ Opens the current buffer with the OS-registered application for it — a
 browser for an `.html` file, whatever else the OS associates otherwise.
 Delegates to open.nvim's `browser` handler when open.nvim is installed
 (`require("open").open("browser", "%")`), falling back to `vim.ui.open`
-(Neovim 0.10+) otherwise. Default keymap: `<leader>ob`.
+(Neovim 0.10+; on Windows and WSL lib.nvim's `cross.open_default`) otherwise. Default keymap: `<leader>ob`.
