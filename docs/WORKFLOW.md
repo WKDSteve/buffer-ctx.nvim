@@ -124,7 +124,7 @@ Because `lib.nvim` is a hard dependency for the command layer specifically
 or missing `lib.nvim` install fails quietly at first — `:Insert`/`:Copy`/
 `:Format`/`:Mark` simply won't exist as commands. `:checkhealth buffer_ctx`
 is the fast way to tell "lib.nvim isn't installed" apart from "I typo'd my
-own keymap config": it reports each subsystem (core, format, mark)
+own keymap config": it reports each subsystem (core, format, mark, reveal)
 separately, plus whether the compat commands are registered and whether
 which-key is there. Run it once after any config change
 that touches `keymaps`/`commands`/`format`/`mark`, not only when something
