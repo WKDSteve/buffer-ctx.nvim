@@ -42,7 +42,8 @@ require("buffer_ctx").setup({})
 | `lua/buffer_ctx/format/` | Buffer- and selection-level formatting operations |
 | `lua/buffer_ctx/mark/` | Per-line mark state, toggling and yanking |
 | `lua/buffer_ctx/reveal/` | `:RevealInFm` / `:OpenInBrowser` — reveal-in-file-manager and open-in-browser for the current buffer |
-| `lua/buffer_ctx/bindings/` | The `:Insert` / `:Copy` / `:Format` / `:Mark` route trees and the default keymaps |
+| `lua/buffer_ctx/commands.lua` | The `:Insert` / `:Copy` route trees (`:Format` and `:Mark` have theirs in `format/` and `mark/`) |
+| `lua/buffer_ctx/bindings/` | Registration of `:Insert` / `:Copy` and the three copy keymaps |
 | `lua/buffer_ctx/config/` | Defaults and `setup()` validation |
 | `lua/buffer_ctx/util/` | Shared helpers |
 | `lua/telescope/_extensions/` | The optional telescope picker for boilerplate templates |
@@ -52,8 +53,8 @@ require("buffer_ctx").setup({})
 ## Adding an operation
 
 1. Add the value producer under `lua/buffer_ctx/ops/`, returning a string.
-2. Register it as a subcommand on both the `:Insert` and `:Copy` trees in
-   `lua/buffer_ctx/bindings/` if it makes sense in both.
+2. Register it as a subcommand in `lua/buffer_ctx/commands.lua` (`DISPATCH`
+   and `SUBCMDS`), which serves both `:Insert` and `:Copy`.
 3. Add a spec under `TESTS/` next to the existing `ops_spec.lua`.
 4. Document it in [`commands.md`](commands.md) and, if it is worth knowing about
    on day one, in [`BINDINGS.md`](BINDINGS.md).

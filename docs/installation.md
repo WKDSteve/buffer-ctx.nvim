@@ -6,7 +6,7 @@
 - [lib.nvim](https://github.com/WKDSteve/lib.nvim) — **required**: the `:Insert`/`:Copy`/`:Format`/`:Mark` command layer is built on `lib.nvim.bindings.usercmd.composer`. `notify`/`map` remain a soft dependency on top of that (nicer formatting when installed, falls back to plain `vim.notify`/`vim.keymap.set` otherwise)
 - *(optional)* [which-key.nvim](https://github.com/folke/which-key.nvim) — labels the `<leader>cn` keymap group when installed
 - *(optional)* [telescope.nvim](https://github.com/nvim-telescope/telescope.nvim) — enables `:Telescope buffer_ctx boilerplate`, a picker over the boilerplate templates with a live preview of what each one inserts. Without it, `:Insert boilerplate` falls back to `vim.ui.select`, so nothing is lost.
-- *(optional)* `git` in `PATH` — only for the `git` subcommand
+- *(optional)* `git` in `PATH` — only for the `git` subcommand and `location remote`
 - *(optional)* [ui.nvim](https://github.com/WKDSteve/ui.nvim) — `ui.kit`'s `select`/`input`/`form` back the snippet/boilerplate picker prompts and the interactive column-align/guard-clause templates; lazily required, so nothing loads it until one of those runs
 - *(optional)* [open.nvim](https://github.com/WKDSteve/open.nvim) — `:OpenInBrowser` delegates to its `browser` handler when installed; without it, falls back to `vim.ui.open` (Neovim 0.10+), so nothing is lost
 - *(optional)* [markdown.nvim](https://github.com/WKDSteve/markdown.nvim) — `:Insert`/`:Copy mdlink` delegates to its own link builder when installed; without it, falls back to a literal `"[title](path)"`, so nothing is lost

@@ -4,8 +4,8 @@
 lua/buffer_ctx/
   init.lua                 setup() + public Lua facade (insert/copy wrappers)
   @types.lua               shared LuaLS type annotations
-  health.lua               :checkhealth buffer_ctx (+ .format, .mark sub-reports)
-  commands.lua             :Insert/:Copy dispatch table + the two filepath compat commands;
+  health.lua               :checkhealth buffer_ctx (+ .format, .mark, .reveal sub-reports)
+  commands.lua             :Insert/:Copy dispatch table + the four filepath compat commands;
                            also wires the "imagepaste" :Insert-only route (not part of the
                            shared dispatch table -- see ops/imagepaste.lua)
   config/
@@ -72,7 +72,7 @@ lua/buffer_ctx/
   util/
     clip.lua               clipboard sink, unnamed-register fallback; status only, never notifies
     cursor.lua             cursor-relative buffer insertion (inline text or whole lines)
-    hold.lua               a place in a buffer, remembered while a prompt is open
+    git_run.lua            git jobs for ops/git and location remote, blocking or async
     map.lua                keymap wrapper; upgrades to lib.nvim's map helper when present
     notify.lua             "[buffer-ctx] "-prefixed vim.notify wrapper; lib.nvim soft dep
     path.lua               pure path helpers: module-path derivation, cwd-relative, depth-slicing

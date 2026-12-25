@@ -64,8 +64,8 @@ style: `mdlink` (|:Insert-mdlink|, delegates to markdown.nvim,
 works under both commands) and `imagepaste` (|:Insert-imagepaste|, delegates
 to images.nvim, `:Insert`-only — see its own section for why).
 
-No hard dependency. Pure Lua, with one exception: the `git` subcommand shells
-out to the `git` executable. Every other subcommand is shell-free.
+lib.nvim is the only required plugin. Pure Lua, except that `:Insert git` and
+|:Insert-location| `remote` run the `git` executable.
 
 ==============================================================================
 2. REQUIREMENTS                                    *buffer-ctx-requirements*
@@ -81,7 +81,8 @@ out to the `git` executable. Every other subcommand is shell-free.
   - (optional) telescope.nvim
     (https://github.com/nvim-telescope/telescope.nvim)
     Enables the boilerplate picker, see |buffer-ctx-telescope|.
-  - (optional) `git` in $PATH — only for the |:Insert-git| subcommand.
+  - (optional) `git` in $PATH — only for the |:Insert-git| subcommand and
+    `location remote`.
   - (optional) open.nvim (https://github.com/WKDSteve/open.nvim)
     |:OpenInBrowser| delegates to its `browser` handler when installed;
     falls back to |vim.ui.open| (Neovim 0.10+) otherwise.
@@ -236,6 +237,8 @@ mode ~
   `abs`   absolute path
   `nvim`  relative to `stdpath("config")`
   `repos` relative to `$REPOS_DIR` (errors if unset)
+  `env`   folded into a literal "$NAME/…" prefix, see below
+  `relative`/`rel`, `absolute` and `reposdir` are accepted as well.
 
 format ~
   `unix`   forward slashes (default)
@@ -641,13 +644,14 @@ for `enum`); further tokens have no completion.
 
   :Format column [<N> [fill]]
 
-With a column number: align the character under the cursor (or visually
-selected block column) to column N, padding with `fill` (default: space).
+Works on a visual selection: one character (charwise) or one screen column of a
+block. With a column number it moves to column N, padded with `fill` (default:
+space). A linewise selection is refused.
 
 Without arguments: opens an interactive prompt for N and fill character.
 
 Examples: >
-  :Format column 40       → pad current char to column 40 with spaces
+  :Format column 40       → pad the selected char to column 40 with spaces
   :Format column 40 =     → pad with "=" character
   :Format column          → interactive prompt
 <
@@ -677,6 +681,7 @@ scope=SCOPE ~
   `cwd`     Format all *.md files under the working directory,
             subdirectories included; hidden files and directories
             (`.git/`, `.claude/`, ...) are skipped.
+  {path}    Format all tables in that file.
 
 Examples: >
   :Format table                          → format table at cursor
@@ -691,7 +696,8 @@ Examples: >
   :Format textwidth <N|max>
 
 Set `textwidth` to N (or the current window width if `max`) and reflow the
-entire buffer using word-wrap, preserving paragraph breaks and list prefixes.
+buffer, or only the given range, using word-wrap, preserving paragraph breaks
+and list prefixes.
 
 Examples: >
   :Format textwidth 80
@@ -748,6 +754,8 @@ Examples: >
 
 ------------------------------------------------------------------------------
 6.6  misc subcommands                                   *:Format-misc*
+
+Each of these works on the whole buffer, or only on an explicit range.
 
   :Format trim
     Remove trailing whitespace from every line in the buffer.
@@ -894,7 +902,7 @@ Prefers open.nvim's own `browser` handler when open.nvim is installed
 (`require("open").open("browser", "%")`, an explicit target+scope so
 open.nvim dispatches straight to it rather than running its own no-target
 heuristic). Falls back to |vim.ui.open| (Neovim 0.10+) when open.nvim is
-absent.
+absent; on Windows and WSL lib.nvim's `cross.open_default` is used instead.
 
 Default keymap: `<leader>ob`
 
@@ -934,6 +942,8 @@ insert({subcmd}, {args})                          *buffer_ctx.insert()*
 copy({subcmd}, {args})                              *buffer_ctx.copy()*
   Copy to clipboard. Equivalent to `:Copy {subcmd} [args…]`.
 
+  `imagepaste` is only reachable as `:Insert imagepaste`, not through these two.
+
 Examples: >lua
   ctx.copy("location", {})
   ctx.copy("module", { "lua_ls" })
@@ -947,7 +957,8 @@ Examples: >lua
 Both `:Insert` and `:Copy` provide context-aware tab completion:
 
   `:Insert <Tab>`                 → list all subcommands
-  `:Insert filepath <Tab>`        → cwd, abs, nvim, lua, unix, win, system, 0–3
+  `:Insert filepath <Tab>`        → relative, absolute, cwd, abs, nvim, repos,
+                                    env, lua, unix, win, system, 0–3
   `:Insert mdlink <Tab>`          → same values as `filepath` (see above)
   `:Insert module <Tab>`          → require, lua_ls, js, c, generic
   `:Insert timestamp <Tab>`       → iso, iso-date, iso-time, unix, human, …
@@ -1035,7 +1046,8 @@ Checks:
       notify.lua               "[buffer-ctx] " notify wrapper; upgrades to lib.nvim if present
       map.lua                  keymap wrapper; upgrades to lib.nvim.bindings.keymap if present
       cursor.lua               insert_text / insert_lines at cursor position
-      clip.lua                 setreg("+", …) + notify
+      clip.lua                 clipboard sink, returns a status
+      git_run.lua              git jobs, blocking and in the background
       path.lua                 get_module_path, relative_to_cwd, pick_depth
     ops/
       filepath.lua             Path formatting (mode + format + depth)

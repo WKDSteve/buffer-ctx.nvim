@@ -21,7 +21,7 @@ geometry to align against.
 
 Formats one or more Markdown tables in the buffer or selection: column
 widths, per-column alignment (`header=`/`cell=` for left/center/right),
-which columns to skip, and scope (whole buffer vs. selection).
+which columns to skip, and scope (table at the cursor, buffer, cwd or a file).
 
 - **Module:** `format/table_fmt.lua`
 - **Usercmds:** `:Format table [ALIGN] [header=] [cell=] [skip=] [scope=]`
@@ -29,7 +29,7 @@ which columns to skip, and scope (whole buffer vs. selection).
 ## Text width reflow
 
 Sets `textwidth` to a given number (or `max`, the current window width)
-and reflows the buffer to it in one step, instead of setting the option
+and reflows the buffer (or a given range) to it in one step, instead of setting the option
 and running the reflow separately.
 
 - **Module:** `format/text_width.lua`
@@ -66,18 +66,18 @@ or `:L1,L2Format squeeze`).
 
 ## Line utilities
 
-Six small, argument-light buffer-wide operations grouped together
+Seven small, argument-light operations (whole buffer or a range) grouped together
 because each does exactly one thing to every line in the buffer: `trim`
 (strip trailing whitespace), `sort` (with `-r` reverse, `-i`
 case-insensitive, `-n` numeric-aware flags), `unique` (drop duplicate
 lines, `-i` for case-insensitive comparison), `case` (`upper`/`lower`/
 `title`/`sentence`), `indent` (normalize to spaces or tabs at a given
-width), and `clear` (empty the buffer).
+width), `clear` (empty the buffer), and `cite` (remove `[cite: N]` markers).
 
 - **Module:** `format/misc.lua`
 - **Usercmds:** `:Format trim`, `:Format sort [-r] [-i] [-n]`,
   `:Format unique [-i]`, `:Format case <mode>`,
-  `:Format indent [--spaces|--tabs] [N]`, `:Format clear`
+  `:Format indent [--spaces|--tabs] [N]`, `:Format clear`, `:Format cite`
 
 `case`'s `sentence` mode is implemented locally rather than delegating to
 lib.nvim's case transform, since lib.nvim's own `sentence` mode only

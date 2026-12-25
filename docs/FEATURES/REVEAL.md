@@ -64,7 +64,8 @@ picker (`picker.enabled`, off by default) never intercepts the call, since
 that picker only activates when no target is given.
 
 Without open.nvim, falls back to `vim.ui.open` (built into Neovim 0.10+),
-which hands the path to the OS's own default handler for it.
+which hands the path to the OS's own default handler for it. On Windows and WSL
+lib.nvim's `cross.open_default` is used instead.
 
 ## Why two commands, not one `:Reveal {subcmd}` tree
 

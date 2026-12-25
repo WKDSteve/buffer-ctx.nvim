@@ -17,9 +17,9 @@ still has to run.
 | Check | ok | warn / info |
 |---|---|---|
 | Neovim version | `>= 0.11` | warn: `0.11+ recommended` |
-| libuv | `vim.uv` or `vim.loop` present | warn: not found |
+| libuv | `vim.uv` or `vim.loop` present | error: not found |
 | `vim.fn.setreg` | present (clipboard ops need it) | warn: unavailable |
-| Plugin guard | `vim.g.loaded_buffer_ctx` set | warn: `setup()` was never called |
+| Plugin guard | `vim.g.loaded_buffer_ctx` set | info: `setup()` was never called |
 | lib.nvim (command layer) | detected — `:Insert`/`:Copy`/`:Format`/`:Mark` can register | **error**: not found, commands will fail to register; or too old (no `lib.nvim.buffer.hold`), inserting will fail |
 | lib.nvim (notify) | detected — using `lib.nvim.notify` | info: using plain `vim.notify` |
 | lib.nvim (keymap) | detected — using `lib.nvim.bindings.keymap` | info: using plain `vim.keymap.set` |
@@ -28,7 +28,11 @@ still has to run.
 | images.nvim | detected — `:Insert imagepaste` can dispatch | info: not found, `:Insert imagepaste` will fail (no local fallback) |
 | `buffer_ctx.bindings` | loaded | warn: failed to load |
 | `:Insert` / `:Copy` route health | delegated to `lib.nvim`'s composer (`composer.checkhealth("Insert"\|"Copy")`) | — |
-| `:CopyFilepathAbsolute` / `:CopyFilepathRelative` / `:CopyFilepathRepos` / `:CopyFilepathEnv` | compat commands registered | warn: not found |
+| `:CopyFilepathAbsolute` / `:CopyFilepathRelative` / `:CopyFilepathRepos` / `:CopyFilepathEnv` | compat commands registered | info: not found |
+| `setup()` options | no unknown or invalid option | warn: one line per option that was ignored |
+
+With `commands = false` the `:Insert`/`:Copy` and compat command checks are
+replaced by one `info` line.
 
 lib.nvim is the one **required** dependency here — everything else in this
 section (notify, keymap, which-key, markdown.nvim) is cosmetic and degrades
@@ -44,9 +48,9 @@ absence.
 Skipped (with a single `info` line) when `opts.format = false` or
 `opts.format.enable = false`.
 
-| Check | ok | warn |
+| Check | ok | warn / info |
 |---|---|---|
-| `:Format` command | registered | not found — call `setup()` first |
+| `:Format` command | registered | info: not found — call `setup()` first |
 | Each of `column_align`, `table_fmt`, `text_width`, `filter_lines`, `enum_lines`, `blank_lines`, `misc` | module loaded | failed to load, with the module path |
 | `:Format` route health | delegated to `composer.checkhealth("Format")` | — |
 
@@ -55,10 +59,10 @@ Skipped (with a single `info` line) when `opts.format = false` or
 Skipped (with a single `info` line) when `opts.mark = false` or
 `opts.mark.enable = false`.
 
-| Check | ok | warn |
+| Check | ok | warn / info |
 |---|---|---|
-| `:Mark` command | registered | not found — call `setup()` first |
-| `:MarkLineToggle` compat command | registered | not found |
+| `:Mark` command | registered | info: not found — call `setup()` first |
+| `:MarkLineToggle` compat command | registered | info: not found |
 | `buffer_ctx.mark` module | loaded | failed to load |
 | `:Mark` route health | delegated to `composer.checkhealth("Mark")` | — |
 
