@@ -31,11 +31,16 @@ end
 ---@param path string
 ---@return string result
 function M.build(path)
+  -- `for_paths` is made for paths the user typed and expands `$NAME` in them: the folded path of mode "env"
+  -- ("$REPOS_DIR/…") would come out absolute again. The path here is final, so such a one is wrapped as it is.
+  local literal = path:find("$", 1, true) ~= nil
   local ok_md, markdown_links = resolve_markdown_links()
-  if ok_md and type(markdown_links.for_paths) == "function" then
+  if not literal and ok_md and type(markdown_links.for_paths) == "function" then
     return markdown_links.for_paths({ path })
   end
-  return string.format("[%s](%s)", vim.fn.fnamemodify(path, ":t"), path)
+  -- a target with a blank in it is a link only between angle brackets (as markdown.nvim writes it)
+  local target = path:find("%s") and ("<" .. path .. ">") or path
+  return string.format("[%s](%s)", vim.fn.fnamemodify(path, ":t"), target)
 end
 
 return M

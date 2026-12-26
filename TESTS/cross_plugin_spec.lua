@@ -63,6 +63,24 @@ return function(H)
     H.eq(seen_paths[1], "lua/thing.lua", "markdown_link.build forwards the given path verbatim")
   end
 
+  -- ── a folded path keeps its variable: `for_paths` would expand it ───────
+  with_module("markdown.commands.markdown_links", {
+    for_paths = function()
+      return "[expanded](/somewhere/absolute.lua)"
+    end,
+  }, function()
+    H.eq(
+      markdown_link_op.build("$REPOS_DIR/lua/thing.lua"),
+      "[thing.lua]($REPOS_DIR/lua/thing.lua)",
+      "markdown_link.build keeps the variable of an env path"
+    )
+    H.eq(
+      markdown_link_op.build("$REPOS_DIR/my notes/thing.lua"),
+      "[thing.lua](<$REPOS_DIR/my notes/thing.lua>)",
+      "... and brackets a target with a blank"
+    )
+  end)
+
   -- ── markdown_link.build(): markdown.nvim absent, falls back inline ──────
   with_module("markdown.commands.markdown_links", false, function()
     local result = markdown_link_op.build("lua/thing.lua")
