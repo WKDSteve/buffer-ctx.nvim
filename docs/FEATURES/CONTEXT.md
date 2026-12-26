@@ -25,7 +25,7 @@ N path segments.
 :Copy filepath                 → "lua/buffer_ctx/ops/filepath.lua"
 :Copy filepath abs             → "/home/user/…/filepath.lua"
 :Copy filepath lua             → "buffer_ctx.ops.filepath"
-:Copy filepath 1               → "filepath.lua"
+:Copy filepath 1               → "ops/filepath.lua"
 ```
 
 `mdlink` (a cross-plugin shim, not documented here — see
@@ -82,9 +82,9 @@ for the commands, on top of
 
 Formats the current time in one of 13 named styles (ISO variants, unix
 epoch, human, short, log, filename-safe, weekday, long, 12-hour, RFC 2822,
-date- and time-only). `date` is a shorthand for `timestamp iso-date`. A per-buffer `--utc` flag or the sticky
-`timestamp.utc` config option both force UTC; the flag always wins over
-config.
+date- and time-only). `date` is a shorthand for `timestamp iso-date`. A per-call `--utc` flag or the sticky
+`timestamp.utc` config option both force UTC; the flag can only turn UTC
+on, so it cannot switch a sticky `utc = true` off.
 
 - **Module:** `ops/timestamp.lua` (`format_timestamp`, `parse_args`)
 - **Config:** `opts.timestamp.utc` (default `false`)

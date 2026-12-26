@@ -54,7 +54,7 @@ separately. A single-line selection collapses back to plain `path:42`
 automatically, so there's no special case to remember for "I only meant one
 line."
 
-The README's own suggested pairing is worth calling out here too: use
+The pairing from [around-it.md](around-it.md) is worth calling out here too: use
 `:Copy location`/`:Copy module` to drop a `path:line` or `require(...)`
 reference *out*, and [gopath.nvim](https://github.com/WKDSteve/gopath.nvim)
 to jump straight back to it from anywhere later — the two are built to be
@@ -87,7 +87,7 @@ a generated Markdown table) rather than on code you wrote yourself:
 
 ```
 :Format trim                        " strip trailing whitespace pasted content usually carries
-:'<,'>Format table                  " realign a Markdown table's columns after editing a cell
+:Format table                       " realign the table under the cursor after editing a cell
 :Format squeeze                     " collapse the blank-line runs a paste often leaves behind
 ```
 
@@ -120,9 +120,9 @@ fighting over the same bindings.
 ## `:checkhealth buffer_ctx` after any config change touching keymaps/commands
 
 Because `lib.nvim` is a hard dependency for the command layer specifically
-(not just a "nicer if present" one, the way `notify`/`map` are), a broken
-or missing `lib.nvim` install fails quietly at first — `:Insert`/`:Copy`/
-`:Format`/`:Mark` simply won't exist as commands. `:checkhealth buffer_ctx`
+(not just a "nicer if present" one, the way `notify`/`map` are), a missing
+`lib.nvim` install makes `setup()` fail with a module-not-found error and
+`:Insert`/`:Copy`/`:Format`/`:Mark` are never registered. `:checkhealth buffer_ctx`
 is the fast way to tell "lib.nvim isn't installed" apart from "I typo'd my
 own keymap config": it reports each subsystem (core, format, mark, reveal)
 separately, plus whether the compat commands are registered and whether

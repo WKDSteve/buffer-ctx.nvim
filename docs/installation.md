@@ -65,16 +65,7 @@ use {
 }
 ```
 
-*With immediate load (packer equivalent of `lazy = false`):*
-```lua
-use {
-  "WKDSteve/buffer-ctx.nvim",
-  requires = { "WKDSteve/lib.nvim" },
-  module_pattern = "buffer_ctx", -- eager
-  config = function()
-    require("buffer_ctx").setup()
-  end,
-}
-```
+This already loads at startup (the packer equivalent of `lazy = false`):
+a spec without `cmd`, `event`, `module_pattern` or similar is not lazy.
 
 See [Configuration](configuration.md) for all available `setup()` options.

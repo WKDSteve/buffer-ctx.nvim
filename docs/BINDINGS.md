@@ -95,7 +95,8 @@ what each of the two actions here actually does.
 | `:Mark` | `toggle`, `clear`, `yank` |
 
 `filepath` also accepts `nvim_module` as an alias for the `module` subcommand.
-`location` and `Format squeeze` accept a command range (`:'<,'>` / `:L1,L2`);
+`location` and most `:Format` subcommands accept a command range (`:'<,'>` /
+`:L1,L2`; `filter` refuses one, `table` takes its `scope=` instead);
 `location` additionally takes a `range` arg to switch its output to
 `path:L1-L2`. `mdlink` and `imagepaste` are cross-plugin shims (soft
 dependencies on markdown.nvim/images.nvim, `pcall(require, ...)`); `imagepaste`
