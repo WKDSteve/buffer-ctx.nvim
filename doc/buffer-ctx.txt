@@ -254,7 +254,7 @@ Examples: >
   :Copy filepath                    → lua/buffer_ctx/ops/filepath.lua
   :Copy filepath abs                → C:/…/filepath.lua
   :Copy filepath lua                → buffer_ctx.ops.filepath
-  :Copy filepath 1                  → filepath.lua
+  :Copy filepath 1                  → ops/filepath.lua
   :Copy filepath nvim               → relative to nvim config dir
   :Copy filepath repos              → relative to $REPOS_DIR
   :Copy filepath env                → "$NAME/…" (a named root: $REPOS_DIR, $NVIM_CONFIG_DIR, …)
@@ -447,8 +447,9 @@ Examples: >
 Insert (or copy) a multi-line code template. `:Copy boilerplate` joins lines
 with newline before copying.
 
-Called without a template name, a |vim.ui.select| picker of the available
-keys is shown, so the feature does not depend on tab completion. With
+Called without a template name, a picker of the available keys is shown
+(`ui.kit` when ui.nvim is installed, |vim.ui.select| otherwise), so the
+feature does not depend on tab completion. With
 telescope.nvim installed, see |buffer-ctx-telescope| for a picker that also
 previews the generated lines.
 
@@ -518,7 +519,8 @@ Examples: >
   :Insert snippet [name]
 
 Insert a snippet from the VSCode-format files listed in `snippets.paths`,
-see |buffer-ctx-config|. Without a name, a |vim.ui.select| picker is shown.
+see |buffer-ctx-config|. Without a name, a picker is shown (`ui.kit` when
+ui.nvim is installed, |vim.ui.select| otherwise).
 
 A snippet resolves by its key or by its `prefix`, so both of these work for
 the file below: >
@@ -591,8 +593,8 @@ Cross-plugin shim: delegates to markdown.nvim's own
 `:Markdown links <path>`) when markdown.nvim is installed — soft dependency,
 `pcall(require, ...)`, same convention as `ui.kit` in `commands.lua`'s
 `resolve_kit()`. Falls back to the literal "[%s](%s)" format inline
-otherwise (markdown.nvim hardcodes the exact same format for a single file,
-so nothing behaves differently either way).
+otherwise. The two differ for a path containing whitespace: markdown.nvim
+puts it in angle brackets, the fallback does not.
 
 Examples: >
   :Copy mdlink                      → [filepath.lua](lua/buffer_ctx/ops/filepath.lua)
@@ -645,8 +647,9 @@ for `enum`); further tokens have no completion.
 
   :Format column [<N> [fill]]
 
-Works on a visual selection: one character (charwise) or one screen column of a
-block. With a column number it moves to column N, padded with `fill` (default:
+Works on a visual selection: exactly one character (charwise), or a block,
+where the character at the block's left column moves on every selected line.
+With a column number it moves to column N, padded with `fill` (default:
 space). A linewise selection is refused.
 
 Without arguments: opens an interactive prompt for N and fill character.
@@ -662,7 +665,8 @@ Examples: >
 
   :Format table [ALIGN] [header=ALIGN] [cell=ALIGN] [skip=COL] [scope=SCOPE]
 
-Format Markdown tables in the current buffer, a file, or the entire cwd.
+Format Markdown tables at the cursor, in the buffer, a file, or the entire
+cwd (`scope=`). A command range is ignored.
 
 ALIGN ~
   `left`, `center`, `right`    Positional shorthand for header + cell align.
@@ -674,7 +678,7 @@ cell=ALIGN ~
   Alignment for data rows (default: `center`).
 
 skip=COL ~
-  Column number(s) or name(s) to force-align left (comma-separated).
+  Column number(s) or header name(s) that stay left-aligned (comma-separated).
 
 scope=SCOPE ~
   `cursor`  Format only the table under the cursor (default).
@@ -710,8 +714,9 @@ Examples: >
 
   :Format filter [--remove] <pattern> [<pattern>…]
 
-Keep lines that match ALL patterns. With `--remove` (or `-r`): remove
-matching lines instead.
+Keep lines that contain ALL patterns (plain substrings, not Lua patterns).
+With `--remove` (or `-r`): remove matching lines instead. Works on the whole
+buffer; a range is refused.
 
 Examples: >
   :Format filter TODO              → keep only lines containing "TODO"
@@ -724,7 +729,8 @@ Examples: >
 
   :Format enum [STYLE] [sep=SEP] [start=N] [inline=true|false]
 
-Enumerate whitespace-separated tokens from the visual selection.
+Enumerate whitespace-separated tokens from the visual selection (without a
+range: the last visual selection).
 
 STYLE ~
   `decimal`  1. 2. 3.          (default)
@@ -836,8 +842,7 @@ every line already carries that category are all unmarked.
 
 Marks are anchored to the text, not to a line number: they follow their line
 as you insert or delete lines above them, and toggling recognises a mark by
-where it sits now.  Deleting a marked line removes its mark (Neovim 0.10+;
-on 0.9 the mark moves to the following line instead).
+where it sits now.  Deleting a marked line removes its mark.
 
 Marks are session-only and are cleared when the buffer is deleted or wiped.
 
