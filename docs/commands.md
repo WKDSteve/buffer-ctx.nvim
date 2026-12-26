@@ -1,6 +1,6 @@
 # Commands
 
-Four command trees, plus three standalone actions with no subcommands of
+Four command trees, plus two standalone actions with no subcommands of
 their own:
 
 - **`:Insert {subcmd} [args…]`** — writes text at cursor position
@@ -62,10 +62,10 @@ Compat commands: `:MarkLineToggle` → `:Mark toggle`, `:MarkLinesYank` → `:Ma
 
 | Subcommand | Args | Action |
 |---|---|---|
-| `column <N> [fill]` | target column, fill char | Align visual selection to column — charwise/blockwise only, refused with a message on a linewise (`V`) selection, whose marks span column 0 to `MAXCOL` and give column alignment nothing to work with |
+| `column <N> [fill]` | target column, fill char | Align visual selection to column — charwise (exactly one character selected) or blockwise only, refused with a message on a linewise (`V`) selection, whose marks span column 0 to `MAXCOL` and give column alignment nothing to work with |
 | `table [ALIGN] [opts]` | `header=`, `cell=`, `skip=`, `scope=` | Format Markdown table(s). `scope=` is `cursor` (default), `buffer`, `cwd` or a file path. `scope=cwd` asks for confirmation once before rewriting every `*.md` file under cwd on disk (subdirectories included; hidden files and directories such as `.git/` or `.claude/` are skipped) |
 | `textwidth <N\|max>` | number or `max` (window width) | Set `textwidth` and reflow text (range-aware) |
-| `filter [--remove] <pat>` | pattern(s) | Keep or remove matching lines of the whole buffer; refused with a range |
+| `filter [--remove] <pat>` | plain substring(s), not Lua patterns | Keep or remove matching lines of the whole buffer (several arguments must all match); refused with a range |
 | `enum [STYLE] [opts]` | `decimal`/`alpha`/`roman`, `sep=`, `start=`, `inline=` | Enumerate a given range, or the visual selection (range-aware) |
 | `trim` | — (range-aware) | Remove trailing whitespace |
 | `sort [-r] [-i] [-n]` | flags (range-aware) | Sort lines |
@@ -76,9 +76,10 @@ Compat commands: `:MarkLineToggle` → `:Mark toggle`, `:MarkLinesYank` → `:Ma
 | `cite` | — (range-aware) | Remove `[cite: N]` / `[cite: 1, 2]` markers (the whitespace around them stays, like `:%s/\[cite: \d\+\]//g`) |
 | `squeeze` | — (range-aware) | Collapse consecutive blank lines to at most one |
 
-`trim`/`sort`/`unique`/`case`/`indent`/`clear`/`cite`/`textwidth`/`enum` act on the
+`trim`/`sort`/`unique`/`case`/`indent`/`clear`/`cite`/`squeeze`/`textwidth` act on the
 whole buffer by default, or only the given command range when one is
 explicit (e.g. `:10,20Format sort` sorts lines 10-20, not the whole buffer).
+`enum` without a range works on the last visual selection, not on the whole buffer.
 
 ## Subcommand reference
 
@@ -96,7 +97,7 @@ Copy or insert the current buffer's path.
 :Copy filepath                 → "lua/buffer_ctx/ops/filepath.lua"
 :Copy filepath abs             → "/home/user/…/filepath.lua"
 :Copy filepath lua             → "buffer_ctx.ops.filepath"
-:Copy filepath 1               → "filepath.lua"
+:Copy filepath 1               → "ops/filepath.lua"
 :Copy filepath nvim            → relative to stdpath("config")
 :Copy filepath repos           → relative to $REPOS_DIR
 :Copy filepath env             → "$REPOS_DIR/…" or "$NVIM_CONFIG_DIR/…", whichever root matches
@@ -129,8 +130,8 @@ whatever `:Copy filepath ...` would produce is what gets wrapped.
 :Copy mdlink repos                → "[filepath.lua](buffer-ctx.nvim/lua/…/filepath.lua)"
 ```
 
-`:Insert mdlink` puts the cursor where the link still needs typing -- the path of a link
-with a title, the title of one without -- and enters insert mode, instead of leaving it
+`:Insert mdlink` puts the cursor inside the link -- at the end of the path of a link
+with a title, in the empty title of one without -- and enters insert mode, instead of leaving it
 behind the link (`lib.nvim.markdown.link_cursor`; its `setup({ enable, startinsert,
 path_cursor })` tunes or disables that, module-wide). Without lib.nvim's helper the cursor
 stays behind the text as before.
@@ -140,8 +141,8 @@ Cross-plugin shim: delegates to markdown.nvim's own
 `:Markdown links <path>`) when markdown.nvim is installed — soft dependency,
 `pcall(require, ...)`, same convention as `ui.kit` in `commands.lua`'s
 `resolve_kit()`. Falls back to the literal `"[%s](%s)"` format inline
-otherwise (markdown.nvim hardcodes the exact same format for a single file,
-so nothing behaves differently either way).
+otherwise. The two differ for a path containing whitespace: markdown.nvim
+puts it in angle brackets (`[title](<my file.lua>)`), the fallback does not.
 
 ### `filename [noext]`
 
@@ -309,8 +310,9 @@ use `:Copy annotation function` — the copy sink joins the generated lines.
 
 ### `boilerplate [template] [name]`
 
-Called without a template name, this opens a `vim.ui.select` picker of the
-available keys — no need to rely on tab completion.
+Called without a template name, this opens a picker of the available keys
+(`ui.kit` when ui.nvim is installed, `vim.ui.select` otherwise) — no need to
+rely on tab completion.
 
 Templates:
 

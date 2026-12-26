@@ -22,11 +22,9 @@ directly rather than a second path-resolution implementation.
 Delegates to markdown.nvim's own
 `markdown.commands.markdown_links.for_paths()` — the function behind
 `:Markdown links <path>` — when markdown.nvim is installed. Falls back to
-the literal `"[%s](%s)"` format inline otherwise: unlike `imagepaste` below,
-this fallback carries no duplication risk, because markdown.nvim's own
-`for_paths` hardcodes that exact same format for a single file (see its
-`make_link` local function) — there is no configurable link format to drift
-out of sync with.
+the literal `"[%s](%s)"` format inline otherwise. The two differ for a path
+with whitespace: markdown.nvim's `make_link` puts it in angle brackets, the
+fallback does not.
 
 Fits the shared `:Insert`/`:Copy` dispatch table (`buffer_ctx.commands`'s
 `DISPATCH`) exactly like every other subcommand: a pure function of its

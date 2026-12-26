@@ -48,7 +48,7 @@ require("buffer_ctx").setup({})
 | `lua/buffer_ctx/util/` | Shared helpers |
 | `lua/telescope/_extensions/` | The optional telescope picker for boilerplate templates |
 | `docs/` | Everything the README links to |
-| `TESTS/` | The spec suite, mirroring `lua/buffer_ctx/`'s paths |
+| `TESTS/` | The spec suite, one flat directory of `*_spec.lua` files |
 
 ## Adding an operation
 

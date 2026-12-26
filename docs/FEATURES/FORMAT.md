@@ -9,7 +9,9 @@ entirely with `opts.format = false`.
 ## Column alignment
 
 Aligns a char- or blockwise visual selection to a target column, padding
-with a chosen fill character (space by default). Deliberately refuses a
+with a chosen fill character (space by default). A charwise selection must be
+exactly one character; a blockwise one moves the character at the block's
+left column on every selected line. Deliberately refuses a
 linewise selection: column alignment is about columns, and a linewise
 selection's marks run from column 0 to `MAXCOL`, which carries no usable
 geometry to align against.
@@ -19,9 +21,10 @@ geometry to align against.
 
 ## Markdown table formatting
 
-Formats one or more Markdown tables in the buffer or selection: column
-widths, per-column alignment (`header=`/`cell=` for left/center/right),
-which columns to skip, and scope (table at the cursor, buffer, cwd or a file).
+Formats the Markdown table(s) at the cursor, in the buffer, under the cwd or in
+a file (`scope=`): column widths, header and cell alignment
+(`header=`/`cell=` for left/center/right), and `skip=` for columns (by number
+or header name) that stay left-aligned. A command range is ignored.
 
 - **Module:** `format/table_fmt.lua`
 - **Usercmds:** `:Format table [ALIGN] [header=] [cell=] [skip=] [scope=]`
@@ -37,7 +40,7 @@ and running the reflow separately.
 
 ## Line filtering
 
-Keeps or removes lines matching one or more patterns, with a
+Keeps or removes lines containing one or more plain substrings, with a
 `--remove`/`-r` flag to invert from "keep matching" to "drop matching".
 Reports the before/after line count so a filter's effect is visible
 immediately.
@@ -81,5 +84,6 @@ width), `clear` (empty the buffer), and `cite` (remove `[cite: N]` markers).
 
 `case`'s `sentence` mode is implemented locally rather than delegating to
 lib.nvim's case transform, since lib.nvim's own `sentence` mode only
-capitalizes the very first letter of the buffer — this module's version
-handles multiple sentence boundaries (`[.!?]\s+`) within the same buffer.
+capitalizes the very first letter of the text — this module's version
+handles several sentence boundaries (`[.!?]` followed by whitespace) within a
+line, and capitalizes the start of every line.

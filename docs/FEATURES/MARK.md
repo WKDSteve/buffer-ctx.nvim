@@ -19,8 +19,8 @@ disabled entirely with `opts.mark = false`.
   (default `ErrorMsg`), `opts.mark.categories` (default `{}`)
 - **Tests:** `TESTS/mark_spec.lua`
 
-`toggle` places or removes a marker (sign-column glyph on Neovim 0.10+,
-falling back to a virtual-text overlay on 0.9) on the current line.
+`toggle` places or removes a marker (sign-column glyph, or a virtual-text
+overlay in a window with `signcolumn=no`) on the current line.
 `yank` collects every marked line in the buffer, sorted by current line
 number, and writes them newline-joined to the system clipboard through
 the same fallback-aware sink `:Copy` uses.
@@ -108,7 +108,7 @@ Two 0.10 extmark features are used when available, gated behind one
 - `sign_text`/`sign_hl_group` on the extmark itself, so the sign-column
   rendering rides on the very same extmark that carries the mark's
   identity — one tracking mechanism, not two kept in sync by hand. On 0.9
-  (the plugin's documented floor) a real `sign_place()` sign is placed
+  (below the documented floor, 0.11) a real `sign_place()` sign is placed
   alongside instead, keyed by the same extmark ID.
 - `invalidate = true, undo_restore = false`, so deleting a marked line
   deletes the extmark outright instead of letting it collapse onto the

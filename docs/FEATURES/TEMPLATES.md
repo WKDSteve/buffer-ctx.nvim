@@ -12,7 +12,7 @@ function stub, busted test, enum + `---@alias`), Neovim glue
 pattern, Markdown YAML frontmatter, and nine HTML fragment shapes
 (figure, code listing, blockquote, formula table, aside, pagination nav,
 accordion, table, section). Called without a template key, it opens a
-`vim.ui.select` picker of every registered key with its description, so
+picker (`ui.kit` when ui.nvim is installed, `vim.ui.select` otherwise) of every registered key with its description, so
 the feature stays usable without relying on command-line completion.
 Templates that accept an id/name argument (most of them) substitute it
 into the generated skeleton; `guard-clause` is the one template that
