@@ -9,10 +9,11 @@ return {
   task = "buffer-ctx.nvim/manual-checklist-run",
   sizes = { { rows = 24, cols = 120 } },
   fakes = {
+    -- a stand-in of a bare name catches `<name>.exe` too; `pwsh` is taken first where it is installed
     "powershell",
-    "powershell.exe",
-    "explorer.exe",
-    "rundll32.exe",
+    "pwsh",
+    "explorer",
+    "rundll32",
     "open",
     "xdg-open",
     "nautilus",
@@ -24,7 +25,7 @@ return {
       if vim.fn.has("win32") == 1 or vim.fn.has("wsl") == 1 then
         -- lib.nvim starts rundll32.exe by its full path
         local fixture = vim.fn.readfile("TESTS/sheets/fixtures/windows_stand_in_argv.lua")
-        assert(load(table.concat(fixture, "\n"), "=windows stand-in argv"))({ "powershell", "explorer", "rundll32" })
+        assert(load(table.concat(fixture, "\n"), "=windows stand-in argv"))({ "powershell", "pwsh", "explorer", "rundll32" })
       end
       require("buffer_ctx").setup({})
       _G.folder = vim.fs.normalize(vim.uv.fs_realpath(vim.fn.fnamemodify(vim.fn.tempname(), ":h"))) .. "/my pages"
