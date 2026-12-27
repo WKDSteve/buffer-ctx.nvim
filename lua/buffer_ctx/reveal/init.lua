@@ -29,7 +29,8 @@ end
 ---otherwise).
 function M.browser()
   local ok, err = reveal_op.browser()
-  if not ok then
+  -- nil: open.nvim has a question on screen, nothing has failed
+  if ok == false then
     notify.warn(err or "failed to open browser")
   end
 end

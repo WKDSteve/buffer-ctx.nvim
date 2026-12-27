@@ -159,6 +159,26 @@ return function(H)
     H.eq(seen_scope, "%", "reveal.browser scopes open.nvim to the current buffer ('%')")
   end
 
+  -- ── browser(): open.nvim asks first -- the command says nothing ────────
+  with_module("open", {
+    open = function()
+      return nil
+    end,
+  }, function()
+    local warned = 0
+    local real_notify = vim.notify
+    vim.notify = function()
+      warned = warned + 1
+    end
+    local ran, why = pcall(function()
+      require("buffer_ctx.reveal").browser()
+      vim.wait(100)
+    end)
+    vim.notify = real_notify
+    H.eq(ran, true, tostring(why))
+    H.eq(warned, 0, "no failure is reported while the question is open")
+  end)
+
   -- ── browser(): open.nvim installed but its handler fails ───────────────
   with_module("open", {
     open = function()
