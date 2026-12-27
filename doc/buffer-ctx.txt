@@ -851,10 +851,11 @@ Default keymap: `<S-m>`
 ------------------------------------------------------------------------------
 7.2  yank                                                      *:Mark-yank*
 
-  :Mark yank
+  :Mark yank [category]
 
-Collect all marked lines in the current buffer and write them to the system
-clipboard (`+` register) as newline-separated text.
+Collect all marked lines in the current buffer (with a category name: only
+the marks in that category) and write them to the system clipboard (`+`
+register) as newline-separated text.
 
 Lines come out in buffer order — that is, ordered by where each mark sits at
 the time of the yank, not by the order the marks were created in.
@@ -1126,6 +1127,6 @@ COMMAND TAGS                                         *buffer-ctx-command-tags*
 
                                                                        *:Mark*
 :Mark
-    Line marks: toggle and yank (the command name is configurable).
+    Line marks: toggle, yank and clear (the command name is configurable).
 
 vim:tw=78:ts=8:noet:ft=help:norl:
