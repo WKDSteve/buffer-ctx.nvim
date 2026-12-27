@@ -268,12 +268,12 @@ return function(H)
 
     local orig_input = vim.fn.input
     local input_calls = {}
-    vim.fn.input = function(prompt, default)
-      input_calls[#input_calls + 1] = prompt
-      if prompt:find("Condition to check", 1, true) then
+    vim.fn.input = function(opts)
+      input_calls[#input_calls + 1] = opts.prompt
+      if opts.prompt:find("Condition to check", 1, true) then
         error("CTRL-C") -- simulates the user cancelling the first prompt
       end
-      return default
+      return opts.default
     end
 
     local got = generate("guard-clause")

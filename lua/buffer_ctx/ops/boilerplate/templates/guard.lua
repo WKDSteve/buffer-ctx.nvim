@@ -19,13 +19,28 @@ function M.guard(condition, is_negated)
   }
 end
 
+---@internal
+---Ask for one value without a kit. ENTER answers the text ("" when emptied), ESC and CTRL-C answer nil:
+---`cancelreturn` tells the two apart. The pcall covers the `Vim:Interrupt` error that CTRL-C can raise instead.
+---@param prompt string
+---@param default string
+---@return string|nil
+local function ask(prompt, default)
+  local ok, result =
+    pcall(vim.fn.input, { prompt = prompt, default = default, cancelreturn = vim.NIL })
+  if not ok or result == vim.NIL then
+    return nil
+  end
+  return result
+end
+
 ---Interactive guard clause generation. Asynchronous: the two fields are asked in a `kit.form` and `cb(lines)` is called
 ---when the form is answered -- `cb(nil)` when it is dismissed (<Esc>). The editor keeps running while the form is
 ---open; the earlier `kit.sync` blocked in `vim.wait`, during which Neovim does not run typed keys, so the form never saw
 ---them and the call returned after the timeout.
 ---
 ---The kit is `ui.kit` (ui.nvim's presets) or the copy in lib.nvim (one code base). Without any kit the two fields are
----collected with `vim.fn.input`, guarded by pcall so CTRL-C during either prompt cancels cleanly rather than raising.
+---collected with `vim.fn.input`; ESC or CTRL-C at either prompt cancels as well (`cb(nil)`).
 ---@param cb fun(lines: string[]|nil)
 function M.guard_interactive(cb)
   local done = false
@@ -73,20 +88,18 @@ function M.guard_interactive(cb)
     end
     return
   end
-  local ok_condition, condition =
-    pcall(vim.fn.input, "Condition to check (empty for 'condition'): ", "condition")
-  -- Cancel the whole form on the first prompt, like kit.form does: a CTRL-C here must not fall through to the second
-  -- vim.fn.input call.
-  if not ok_condition then
+  -- Cancel the whole form at either prompt, like kit.form does: after the first one the second is not asked.
+  local condition = ask("Condition to check (empty for 'condition'): ", "condition")
+  if not condition then
     cb(nil)
     return
   end
-  local ok_negation, negation = pcall(vim.fn.input, "Use 'not' prefix? (y/n): ", "n")
-  if not ok_negation then
+  local negation = ask("Use 'not' prefix? (y/n): ", "n")
+  if not negation then
     cb(nil)
     return
   end
-  cb(M.guard(condition, tostring(negation):lower() == "y"))
+  cb(M.guard(condition, negation:lower() == "y"))
 end
 
 return M
