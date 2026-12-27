@@ -63,7 +63,7 @@ end
 
 -- The requests still waiting for git, by target (see `later`): a newer one
 -- stops the older, whose answer would come late and overwrite the newer.
----@type table<string, { handle?: { stop: fun() } }>
+---@type table<string, { handle?: { stop: fun() }, place?: BufferCtx.Place }>
 local inflight = {}
 
 ---@internal
@@ -74,6 +74,9 @@ local function cancel(key)
   inflight[key] = nil
   if prev and prev.handle then
     pcall(prev.handle.stop)
+  end
+  if prev and prev.place then
+    prev.place.release()
   end
 end
 
@@ -176,8 +179,8 @@ end
 --- Run a command whose result comes later (git in the background) and route
 --- the answer to the sink once it is there. `start(on_done)` starts the
 --- request and returns its handle; `on_done(result, err)` is called on the
---- main loop. An insert goes into the buffer that was current when asked, or
---- not at all.
+--- main loop. An insert goes where the cursor was when asked, if that buffer
+--- is still the current one, or not at all.
 ---
 --- One pending request per target: every `:Copy` shares the clipboard (a
 --- newer copy, also a synchronous one, drops the older pending one, so the
@@ -190,7 +193,8 @@ end
 local function later(label, sink, start)
   local key = sink == "clip" and "clip" or label
   cancel(key)
-  local token = {}
+  local place = sink ~= "clip" and cursor.here() or nil
+  local token = { place = place }
   inflight[key] = token
   local buf = vim.api.nvim_get_current_buf()
   -- Copies elsewhere (a keymap, :Mark yank) do not pass `cancel`: compare the count instead.
@@ -207,8 +211,14 @@ local function later(label, sink, start)
     local ok_sink, sink_err = pcall(function()
       if not result then
         notify.error(err)
+        if place then
+          place.release()
+        end
       elseif sink ~= "clip" and vim.api.nvim_get_current_buf() ~= buf then
         notify.warn(label .. ": the buffer changed before git answered, nothing inserted")
+        place.release()
+      elseif place then
+        cursor.insert_text_at(place, result)
       else
         sink_text(result, sink, { pending = true })
       end
@@ -220,6 +230,9 @@ local function later(label, sink, start)
   if not ok then
     if inflight[key] == token then
       inflight[key] = nil
+    end
+    if place then
+      place.release()
     end
     notify.error(label .. ": " .. tostring(handle))
   elseif inflight[key] == token then

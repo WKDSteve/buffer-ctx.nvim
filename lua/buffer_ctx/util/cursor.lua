@@ -56,6 +56,37 @@ function M.insert_text(text, opts)
   api.nvim_win_set_cursor(win, { row, col + #text })
 end
 
+---Insert text inline at `place`, whatever the cursor did since. The cursor goes behind
+---the text only if it is still at that place. When the place is gone or the buffer is
+---not modifiable, nothing is inserted: the text goes to the unnamed register and a
+---message says so.
+---@param place BufferCtx.Place
+---@param text string
+---@return boolean inserted
+function M.insert_text_at(place, text)
+  local at = place.release()
+  if type(text) ~= "string" or text == "" then
+    return false
+  end
+  local parts = vim.split(text, "\n", { plain = true })
+  local shown = api.nvim_win_is_valid(place.win) and api.nvim_win_get_buf(place.win) == place.buf
+  local cursor = shown and api.nvim_win_get_cursor(place.win)
+  local follow = at and cursor and cursor[1] == at[1] + 1 and cursor[2] == at[2]
+  if not at or not pcall(api.nvim_buf_set_text, place.buf, at[1], at[2], at[1], at[2], parts) then
+    vim.fn.setreg('"', text)
+    notify.warn(
+      (at and "the buffer is not modifiable" or "the place it was asked for is gone")
+        .. ", nothing inserted: the text is in the unnamed register"
+    )
+    return false
+  end
+  if follow then
+    local col = #parts > 1 and #parts[#parts] or at[2] + #text
+    api.nvim_win_set_cursor(place.win, { at[1] + #parts, col })
+  end
+  return true
+end
+
 ---Insert lines before the current cursor row
 ---@param lines string[]
 function M.insert_lines(lines)
