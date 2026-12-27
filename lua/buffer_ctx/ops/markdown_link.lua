@@ -31,9 +31,10 @@ end
 ---@param path string
 ---@return string result
 function M.build(path)
-  -- `for_paths` is made for paths the user typed and expands `$NAME` in them: the folded path of mode "env"
-  -- ("$REPOS_DIR/…") would come out absolute again. The path here is final, so such a one is wrapped as it is.
-  local literal = path:find("$", 1, true) ~= nil
+  -- `for_paths` is made for paths the user typed and expands `$NAME`, `%NAME%` and a leading `~` in them: the folded
+  -- path of mode "env" ("$REPOS_DIR/…") would come out absolute again, and a file called `%NAME%.md` would put the
+  -- value of that variable into the link. The path here is final, so such a one is wrapped as it is.
+  local literal = path:find("[$%%]") ~= nil or path:sub(1, 1) == "~"
   local ok_md, markdown_links = resolve_markdown_links()
   if not literal and ok_md and type(markdown_links.for_paths) == "function" then
     return markdown_links.for_paths({ path })
