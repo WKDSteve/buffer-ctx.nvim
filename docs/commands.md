@@ -80,6 +80,7 @@ Compat commands: `:MarkLineToggle` → `:Mark toggle`, `:MarkLinesYank` → `:Ma
 whole buffer by default, or only the given command range when one is
 explicit (e.g. `:10,20Format sort` sorts lines 10-20, not the whole buffer).
 `enum` without a range works on the last visual selection, not on the whole buffer.
+`sort`, `unique` and `indent` refuse an unknown argument and leave the lines as they are.
 
 ## Subcommand reference
 
