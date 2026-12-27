@@ -63,8 +63,9 @@ function M.get_path(opts)
   -- leading "/" through `gmatch("[^/]+")` -- it is consumed as a separator,
   -- not captured. Rejoining the segments then silently drops it, so
   -- mode="abs" came back relative on Linux. Invisible on Windows, where the
-  -- drive-letter segment ("C:") still anchors the join.
-  local is_unix_root = not opts.depth and base:gsub("\\", "/"):sub(1, 1) == "/"
+  -- drive-letter segment ("C:") still anchors the join. A network path
+  -- ("\\server\share") has two of them.
+  local lead = not opts.depth and (base:gsub("\\", "/")):match("^//?") or ""
 
   local segments
   if opts.depth then
@@ -84,10 +85,15 @@ function M.get_path(opts)
   local format = opts.format or "unix"
   local formatted = M._format_segments(segments, format)
 
-  local rejoins_with_slash = format == "unix"
-    or (format == "system" and package.config:sub(1, 1) == "/")
-  if is_unix_root and rejoins_with_slash then
-    formatted = "/" .. formatted
+  local sep = "/"
+  if format == "win" then
+    sep = "\\"
+  elseif format == "system" then
+    sep = package.config:sub(1, 1)
+  end
+  -- one leading separator means a Unix root only, two mean a network path in either spelling
+  if format ~= "lua" and (lead == "//" or (lead == "/" and sep == "/")) then
+    formatted = sep:rep(#lead) .. formatted
   end
 
   return formatted, nil
