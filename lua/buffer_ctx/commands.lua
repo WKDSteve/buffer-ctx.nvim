@@ -285,7 +285,12 @@ local DISPATCH = {
   end,
 
   filename = function(fargs, sink)
-    local no_ext = fargs[1] and fargs[1]:lower() == "noext"
+    local no_ext = fargs[1] ~= nil and fargs[1]:lower() == "noext"
+    local unknown = vim.list_slice(fargs, no_ext and 2 or 1)
+    if #unknown > 0 then
+      notify.error("unknown argument(s): " .. table.concat(unknown, ", ") .. " (valid: noext)")
+      return
+    end
     local result, err = filepath.get_filename(no_ext)
     if not result then
       notify.error(err or "filename failed")
@@ -295,7 +300,11 @@ local DISPATCH = {
   end,
 
   module = function(fargs, sink)
-    local style = module_op.parse_args(fargs)
+    local style, parse_err = module_op.parse_args(fargs)
+    if parse_err then
+      notify.error(parse_err)
+      return
+    end
     local result, err = module_op.get_statement(style)
     if not result then
       notify.error(err or "module failed")
