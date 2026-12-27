@@ -1,5 +1,5 @@
 -- TESTS/guard_cancel_spec.lua — without any ui kit the guard clause is asked
--- with the real vim.fn.input: ESC at either prompt aborts :Insert and :Copy (no
+-- with vim.fn.input: ESC at either prompt aborts :Insert and :Copy (no
 -- insert, no copy, no message); ENTER keeps the offered default.
 
 return function(H)
@@ -28,37 +28,44 @@ return function(H)
     package.loaded[name] = {}
   end
 
-  -- The keys wait in the typeahead for the real input() prompts. Two spare
-  -- ENTERs follow them: without them a prompt too many would read the end of
-  -- stdin, which ends a headless Neovim with exit code 0.
-  local function run(verb, keys)
+  -- Stands in for the prompt: `ESC` answers what Neovim answers then (`cancelreturn`), `ENTER` the default, a string
+  -- that text. A prompt too many is an error.
+  local ESC, ENTER = {}, {}
+  local original_input = vim.fn.input
+  local function run(verb, answers)
     H.scratch(nil)
     copied, notes = {}, {}
-    vim.api.nvim_feedkeys(vim.keycode(keys .. "<CR><CR>"), "t", false)
-    vim.cmd(verb .. " boilerplate guard-clause")
-    local spare = 0
-    while vim.fn.getchar(0) ~= 0 do
-      spare = spare + 1
+    local asked = 0
+    ---@diagnostic disable-next-line: duplicate-set-field
+    vim.fn.input = function(opts)
+      asked = asked + 1
+      local answer = assert(answers[asked], "a prompt nobody expected: " .. vim.inspect(opts))
+      if answer == ESC then
+        return opts.cancelreturn
+      end
+      return answer == ENTER and opts.default or answer
     end
-    H.eq(spare, 2, verb .. " " .. keys .. ": no prompt after the last key")
+    vim.cmd(verb .. " boilerplate guard-clause")
+    H.eq(asked, #answers, verb .. ": every prompt was asked")
     return table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n")
   end
 
   local ok, err = pcall(function()
     for _, verb in ipairs({ "Insert", "Copy" }) do
-      for _, keys in ipairs({ "<Esc>", "<CR><Esc>" }) do
-        local what = verb .. " guard-clause, " .. keys
-        H.eq(run(verb, keys), "", what .. ": nothing inserted")
+      for _, answers in ipairs({ { ESC }, { ENTER, ESC } }) do
+        local what = ("%s guard-clause, ESC at prompt %d"):format(verb, #answers)
+        H.eq(run(verb, answers), "", what .. ": nothing inserted")
         H.eq(#copied, 0, what .. ": nothing copied")
         H.eq(notes[1], nil, what .. ": no message")
       end
     end
 
-    H.match(run("Insert", "<CR><CR>"), "if condition then", "ENTER keeps both defaults")
-    run("Copy", "<C-u><CR><C-u>y<CR>")
+    H.match(run("Insert", { ENTER, ENTER }), "if condition then", "ENTER keeps both defaults")
+    run("Copy", { "", "y" })
     H.match(copied[1], "^if not condition then", "an emptied condition is still an answer")
   end)
 
+  vim.fn.input = original_input
   for _, name in ipairs(kits) do
     package.loaded[name] = original_loaded[name]
   end
