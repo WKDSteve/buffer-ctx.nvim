@@ -26,6 +26,9 @@ reason both routinely contain spaces.
 `overload` wraps its argument in `fun(…)` automatically if the input
 doesn't already start with it.
 
+Leaving a prompt with `<Esc>` or `<C-c>` cancels the whole command: nothing is
+inserted or copied. `<CR>` on an empty prompt is an empty answer.
+
 ## Guided function-annotation dialog
 
 `annotation function` is the one type that doesn't map to a single line:

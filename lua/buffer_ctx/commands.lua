@@ -422,7 +422,10 @@ local DISPATCH = {
 
   annotation = function(fargs, sink)
     local ann_type = table.remove(fargs, 1) or "module"
-    local result, err = annotation.get(ann_type, fargs)
+    local result, err, cancelled = annotation.get(ann_type, fargs)
+    if cancelled then
+      return
+    end
     if not result then
       notify.error(err or "annotation failed")
       return
