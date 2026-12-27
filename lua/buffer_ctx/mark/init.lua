@@ -465,6 +465,8 @@ function M.setup(opts)
 
   composer.verb(cmd_name, {
     desc = "Line-mark operations: toggle / yank",
+    -- `clear todo now` must not clear: a word no argument takes is refused.
+    strict = true,
     routes = {
       {
         path = { "toggle" },
