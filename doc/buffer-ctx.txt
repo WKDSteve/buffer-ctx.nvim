@@ -763,6 +763,8 @@ Examples: >
 6.6  misc subcommands                                   *:Format-misc*
 
 Each of these works on the whole buffer, or only on an explicit range.
+`sort`, `unique` and `indent` refuse an unknown argument and leave the lines
+as they are.
 
   :Format trim
     Remove trailing whitespace from every line in the buffer.

@@ -254,6 +254,34 @@ local function resolve_range(bufnr, ctx)
   return s, e
 end
 
+---A mistyped option must not silently rewrite the lines without it.
+---@internal
+---@param name string
+---@param args string[]
+---@param valid string[]
+---@param numbers? boolean  a number is an argument too
+---@return boolean refused  true when a message was given
+local function refuse_unknown(name, args, valid, numbers)
+  local unknown = {}
+  for _, arg in ipairs(args) do
+    if not (vim.tbl_contains(valid, arg) or (numbers and tonumber(arg))) then
+      unknown[#unknown + 1] = arg
+    end
+  end
+  if #unknown == 0 then
+    return false
+  end
+  notify.error(
+    string.format(
+      "[%s] unknown argument(s): %s (valid: %s)",
+      name,
+      table.concat(unknown, ", "),
+      table.concat(valid, ", ") .. (numbers and ", <width>" or "")
+    )
+  )
+  return true
+end
+
 ---@param register_fn fun(name: string, def: table): nil
 function M.register_subcommands(register_fn)
   register_fn("clear", {
@@ -307,6 +335,10 @@ function M.register_subcommands(register_fn)
 
   register_fn("sort", {
     handler = function(args, ctx)
+      local valid = { "-r", "--reverse", "-i", "--ignore-case", "-n", "--numeric" }
+      if refuse_unknown("sort", args, valid) then
+        return
+      end
       local reverse = vim.tbl_contains(args, "-r") or vim.tbl_contains(args, "--reverse")
       local ignore_case = vim.tbl_contains(args, "-i") or vim.tbl_contains(args, "--ignore-case")
       local numeric = vim.tbl_contains(args, "-n") or vim.tbl_contains(args, "--numeric")
@@ -338,6 +370,9 @@ function M.register_subcommands(register_fn)
 
   register_fn("unique", {
     handler = function(args, ctx)
+      if refuse_unknown("unique", args, { "-i", "--ignore-case" }) then
+        return
+      end
       local ignore_case = vim.tbl_contains(args, "-i") or vim.tbl_contains(args, "--ignore-case")
       local buf = api.nvim_get_current_buf()
       local s, e = resolve_range(buf, ctx)
@@ -394,6 +429,9 @@ function M.register_subcommands(register_fn)
 
   register_fn("indent", {
     handler = function(args, ctx)
+      if refuse_unknown("indent", args, { "--spaces", "--tabs" }, true) then
+        return
+      end
       local use_spaces = vim.bo.expandtab
       local width = vim.bo.shiftwidth > 0 and vim.bo.shiftwidth or vim.bo.tabstop
       if vim.tbl_contains(args, "--spaces") then
