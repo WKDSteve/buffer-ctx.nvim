@@ -49,11 +49,32 @@ function M.get_statement(style)
   end
 end
 
+-- What `get_statement` knows, "luals" being the second spelling of "lua_ls".
+local STYLES = { "require", "lua_ls", "js", "c", "generic" }
+
 ---Parse fargs for module subcommand
 ---@param args string[]
----@return BufferCtx.ModuleStyle
+---@return BufferCtx.ModuleStyle style, string|nil err  err set for anything but one known style
 function M.parse_args(args)
-  return (args and args[1]) and args[1]:lower() or "require"
+  local style = "require"
+  local unknown = {}
+  for i, arg in ipairs(args or {}) do
+    local lo = arg:lower()
+    if i == 1 and (lo == "luals" or vim.tbl_contains(STYLES, lo)) then
+      style = lo
+    else
+      unknown[#unknown + 1] = arg
+    end
+  end
+  if #unknown > 0 then
+    return "require",
+      string.format(
+        "unknown argument(s): %s (valid: %s)",
+        table.concat(unknown, ", "),
+        table.concat(STYLES, ", ")
+      )
+  end
+  return style, nil
 end
 
 return M
