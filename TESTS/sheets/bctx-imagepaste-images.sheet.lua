@@ -73,20 +73,20 @@ return {
     { wait = [[_G.text() == "# note\n"]] },
     { input = ":Insert imagepaste<CR>" },
     {
-      wait = [[_G.text():match("^# note\n!%[%]%(assets/über uns%-%d+%.png%)$") ~= nil]],
+      wait = [[_G.text():match("^# note\n!%[%]%(assets/über%%20uns%-%d+%.png%)$") ~= nil]],
       note = "without a name: the one images.nvim makes from the note's",
     },
     { expect = [[_G.eq(_G.files(), 2)]], note = "a second file" },
 
     { input = "<Esc>Go<Esc>:Insert imagepaste -Bild\\ 100%\\ größer path=absolute<CR>" },
     {
-      wait = [[_G.linked(_G.root .. "/my notes/assets/-Bild 100% größer.png")]],
+      wait = [[_G.linked(_G.root .. "/my%20notes/assets/-Bild%20100%25%20größer.png")]],
       note = "path=absolute, a name with a minus, blanks, a percent sign and umlauts",
     },
     { expect = [[_G.shot("-Bild 100% größer.png")]], note = "it is on disk under that name" },
     { input = "<Esc>Go<Esc>:Insert imagepaste two path=repos<CR>" },
     {
-      wait = [[_G.linked("my notes/assets/two.png")]],
+      wait = [[_G.linked("my%20notes/assets/two.png")]],
       note = "path=repos: from $REPOS_DIR on",
     },
     { input = "<Esc>Go<Esc>:Insert imagepaste three path=relative<CR>" },
