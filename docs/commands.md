@@ -317,6 +317,9 @@ Called without a template name, this opens a picker of the available keys
 (`ui.kit` when ui.nvim is installed, `vim.ui.select` otherwise) — no need to
 rely on tab completion.
 
+`guard-clause` asks for the condition and the negation; `<Esc>` or `<C-c>` at
+either prompt cancels the command (nothing is inserted or copied).
+
 Templates:
 
 | Key | Description |

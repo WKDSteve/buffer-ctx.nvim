@@ -17,6 +17,8 @@ the feature stays usable without relying on command-line completion.
 Templates that accept an id/name argument (most of them) substitute it
 into the generated skeleton; `guard-clause` is the one template that
 prompts interactively for its own inputs instead of taking a name arg.
+Leaving one of these prompts with `<Esc>` or `<C-c>` cancels the command:
+nothing is inserted or copied.
 
 - **Module:** `ops/boilerplate/init.lua` (`M.get`, `M.list_keys`,
   `M.describe`) and `ops/boilerplate/templates/*.lua`

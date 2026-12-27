@@ -456,6 +456,9 @@ feature does not depend on tab completion. With
 telescope.nvim installed, see |buffer-ctx-telescope| for a picker that also
 previews the generated lines.
 
+`guard-clause` asks for the condition and the negation. <Esc> or CTRL-C at
+either prompt cancels the command: nothing is inserted or copied.
+
 Templates: >
   lua-module           Lua module skeleton with setup()
   lua-class            OOP class with new() constructor
