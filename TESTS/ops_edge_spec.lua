@@ -39,7 +39,8 @@ return function(H)
 
   -- ── annotation: fn.input-driven fallbacks (args omitted) ──────────────────
   local original_input = vim.fn.input
-  vim.fn.input = function(prompt)
+  vim.fn.input = function(opts)
+    local prompt = opts.prompt
     if prompt:find("Class name") then
       return "Prompted"
     elseif prompt:find("Field name") then
@@ -95,7 +96,8 @@ return function(H)
   -- ── annotation: "function" interactive multi-line dialog ──────────────────
   local input_calls = 0
   local param_names = { "a", "b" }
-  vim.fn.input = function(prompt)
+  vim.fn.input = function(opts)
+    local prompt = opts.prompt
     input_calls = input_calls + 1
     if prompt:find("Function description") then
       return "does a thing"

@@ -292,6 +292,8 @@ inserted), the same as `filepath` does.
 | `function` | — | interactive dialog → multi-line block |
 
 Args not supplied via command are prompted interactively with `vim.fn.input`.
+`<Esc>` or `<C-c>` at any of these prompts cancels the whole command (nothing is
+inserted or copied); `<CR>` on an empty prompt is an empty answer.
 
 ```
 :Insert annotation module                        → ---@module 'buffer_ctx.ops.module'

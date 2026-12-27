@@ -421,6 +421,8 @@ type ~
   `function`         guided dialog → multi-line annotation block
 
 Arguments not provided on the command line are prompted via `vim.fn.input`.
+<Esc> or CTRL-C at any of these prompts cancels the whole command: nothing is
+inserted or copied. <Enter> on an empty prompt is an empty answer.
 
 `overload` and `deprecated` take free text that may contain spaces; the whole
 remainder of the command line is used, not just the first word. `overload`
