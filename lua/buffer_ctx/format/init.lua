@@ -64,6 +64,10 @@ local function setup_column_align()
         notify.error("[column] Invalid target column — usage: column <N> [fill_char]")
         return
       end
+      if #args > 2 then
+        notify.error("[column] Unexpected argument(s): " .. table.concat(args, ", ", 3))
+        return
+      end
       ca.align_to_column(target_col, args[2] or " ")
     end,
     complete = function()
@@ -370,8 +374,8 @@ end
 ---
 --- `def.arg_desc` is the one-line text of that first argument for lib.nvim's
 --- option float (the cheatsheet on the command line). A subcommand declared
---- `nargs = "0"` takes no argument at all, so it gets no slot (an extra token
---- still lands in `ctx.rest` and is ignored, as before).
+--- `nargs = "0"` takes no argument at all, so it gets no slot. Such a route and a
+--- `nargs = "1"` one refuse surplus words.
 ---@return table[]
 local function build_routes()
   local routes = {}
@@ -390,6 +394,7 @@ local function build_routes()
     end
     routes[#routes + 1] = {
       path = { name },
+      strict = def.nargs == "0" or def.nargs == "1",
       args = takes_arg and {
         {
           name = "a1",

@@ -237,6 +237,33 @@ function M.pending()
   return n
 end
 
+---@internal
+--- Refuse words a handler has no use for instead of dropping them.
+---@param fargs string[]
+---@param max integer
+---@return boolean refused
+local function refuse_surplus(fargs, max)
+  if #fargs <= max then
+    return false
+  end
+  notify.error("unexpected argument(s): " .. table.concat(fargs, ", ", max + 1))
+  return true
+end
+
+-- How many words an annotation type takes. `join` is the word from which on the rest of the line
+-- is one free text (a type such as "string | nil" holds blanks).
+---@type table<string, { max?: integer, join?: integer }>
+local ANNOTATION_WORDS = {
+  module = { max = 0 },
+  ["function"] = { max = 0 },
+  diagnostic = { max = 1 },
+  class = { join = 1 },
+  ["return"] = { join = 1 },
+  field = { join = 2 },
+  param = { join = 2 },
+  alias = { join = 2 },
+}
+
 -- Dispatch table: subcmd → function(fargs, sink, ctx)
 -- ctx carries the command range ({ line1, line2 }) when one was given.
 local DISPATCH = {
@@ -244,6 +271,9 @@ local DISPATCH = {
     -- "nvim_module" is an alias for the module subcommand, so that
     -- `:Copy filepath nvim_module` and `:Copy module` agree.
     if fargs[1] and fargs[1]:lower() == "nvim_module" then
+      if refuse_surplus(fargs, 1) then
+        return
+      end
       local result, err = module_op.get_statement(module_op.parse_args({}))
       if not result then
         notify.error(err or "module failed")
@@ -422,6 +452,16 @@ local DISPATCH = {
 
   annotation = function(fargs, sink)
     local ann_type = table.remove(fargs, 1) or "module"
+    local words = ANNOTATION_WORDS[ann_type:lower()] or {}
+    if words.max and refuse_surplus(fargs, words.max) then
+      return
+    end
+    if words.join and #fargs > words.join then
+      fargs[words.join] = table.concat(fargs, " ", words.join)
+      for i = #fargs, words.join + 1, -1 do
+        fargs[i] = nil
+      end
+    end
     local result, err, cancelled = annotation.get(ann_type, fargs)
     if cancelled then
       return
@@ -484,6 +524,9 @@ local DISPATCH = {
   end,
 
   boilerplate = function(fargs, sink)
+    if refuse_surplus(fargs, 2) then
+      return
+    end
     local key = fargs[1]
     local name = fargs[2]
     if not key or key == "" then
@@ -647,10 +690,14 @@ local SUBCMD_ENUM_DESC = {
   },
 }
 
--- Their handlers ignore every argument, so no slot is declared (an extra token still lands in
--- `ctx.rest` and is ignored as before).
+-- Their handlers ignore every argument, so no slot is declared.
 ---@type table<string, true>
 local TAKES_NO_ARG = { linecount = true, bufnr = true }
+
+-- Their handlers read the first word at most, so any further one is refused. The others read
+-- `ctx.rest` and refuse on their own what they have no use for.
+---@type table<string, true>
+local ONE_WORD = { linecount = true, bufnr = true, env = true, git = true }
 
 ---Call a subcommand directly from Lua
 ---@param subcmd string
@@ -719,6 +766,7 @@ local function build_routes(sink)
     local values = SUBCMD_ARGS[name]
     routes[#routes + 1] = {
       path = { name },
+      strict = ONE_WORD[name],
       args = not TAKES_NO_ARG[name] and {
         {
           name = "a1",
@@ -768,6 +816,8 @@ local function build_imagepaste_route()
         name = "name",
         type = "STRING",
         optional = true,
+        -- a file name may hold blanks: `my shot` must not become `my`
+        greedy = true,
         desc = "File name for the pasted image (default: images.nvim's own naming)",
       },
     },
