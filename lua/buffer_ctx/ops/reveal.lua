@@ -41,7 +41,8 @@ end
 local function real_name(path)
   if
     path:sub(1, 1) == "/"
-    and vim.fs.normalize(path) ~= vim.fs.normalize(path, { expand_env = false })
+    and vim.fs.normalize(path, { expand_env = true })
+      ~= vim.fs.normalize(path, { expand_env = false })
   then
     -- Neovim 0.13 deprecated the old name
     local from_fname = type(vim.uri) == "table" and vim.uri.from_fname or vim.uri_from_fname
