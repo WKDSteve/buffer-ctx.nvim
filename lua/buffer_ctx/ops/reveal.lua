@@ -33,6 +33,24 @@ local function current_path(allow_url)
   return abs, nil
 end
 
+---@internal
+---`path` in a form `vim.ui.open` leaves alone. It takes `$NAME` in a path for a variable, so the real file `$HOME.html`
+---would open as another one; a `file://` address keeps its name. Every other path and any URL stays as it is.
+---@param path string absolute path or URL
+---@return string
+local function real_name(path)
+  if
+    path:sub(1, 1) == "/"
+    and vim.fs.normalize(path) ~= vim.fs.normalize(path, { expand_env = false })
+  then
+    -- Neovim 0.13 deprecated the old name
+    local from_fname = type(vim.uri) == "table" and vim.uri.from_fname or vim.uri_from_fname
+    -- "//x" is "/x" here, but the host x in an address
+    return from_fname((path:gsub("^/+", "/")))
+  end
+  return path
+end
+
 ---Reveal the current buffer in the system file manager.
 ---
 ---Delegates to lib.nvim's `cross.reveal_in_fm`, the exact dispatcher
@@ -116,7 +134,7 @@ function M.browser()
   -- success, nil + a message on failure. pcall guards the call itself
   -- (ERR-01) -- an opener misconfiguration or a `vim.ui.opener` override can
   -- throw rather than return an error string.
-  local ok, sys_obj_or_err, open_err = pcall(vim.ui.open, path)
+  local ok, sys_obj_or_err, open_err = pcall(vim.ui.open, real_name(path))
   if not ok then
     return false, tostring(sys_obj_or_err)
   end

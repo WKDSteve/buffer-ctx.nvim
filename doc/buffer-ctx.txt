@@ -922,6 +922,8 @@ Prefers open.nvim's own `browser` handler when open.nvim is installed
 open.nvim dispatches straight to it rather than running its own no-target
 heuristic). Falls back to |vim.ui.open| (Neovim 0.10+) when open.nvim is
 absent; on Windows and WSL lib.nvim's `cross.open_default` is used instead.
+`$NAME` in the name of a file is no variable: such a file is handed to
+|vim.ui.open| as a `file://` address, or it would open another one.
 
 Default keymap: `<leader>ob`
 

@@ -65,7 +65,9 @@ that picker only activates when no target is given.
 
 Without open.nvim, falls back to `vim.ui.open` (built into Neovim 0.10+),
 which hands the path to the OS's own default handler for it. On Windows and WSL
-lib.nvim's `cross.open_default` is used instead.
+lib.nvim's `cross.open_default` is used instead. `$NAME` in the name of a file
+is no variable: `vim.ui.open` would expand it and open another file, so such a
+file is handed over as a `file://` address.
 
 ## Why two commands, not one `:Reveal {subcmd}` tree
 
