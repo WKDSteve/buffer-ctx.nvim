@@ -109,50 +109,39 @@ return function(H)
     "cursor.insert_lines is a no-op for an empty/nil list"
   )
 
-  -- ── notify / map: baseline lib.nvim-present state ──────────────────────────
-  local notify = require("buffer_ctx.util.notify")
+  -- ── map: baseline lib.nvim-present state ───────────────────────────────────
   local map = require("buffer_ctx.util.map")
-  H.eq(notify.using_lib(), true, "notify.using_lib() is true with lib.nvim on the runtimepath")
-
   -- require("lib.nvim.bindings.keymap") returns a *table* made callable via
   -- `__call` (documented in that module's own header), not a function --
-  -- util/map.lua's has_lib guard checks `type(lib_map) == "table"` to match,
-  -- same as the sibling check in util/notify.lua.
+  -- util/map.lua's has_lib guard checks `type(lib_map) == "table"` to match.
   H.eq(map.using_lib(), true, "map.using_lib() is true with lib.nvim on the runtimepath")
 
-  -- ── notify: fallback path when lib.nvim.notify is unavailable ─────────────
-  -- Module-level: `resolve()` runs once at require time, so the fallback is
-  -- observed by shadowing the require *before* loading a fresh module copy,
-  -- then restoring the real cached module afterwards.
+  -- ── notify: lib.nvim's notifier with this plugin's prefix, shown as a popup ──
   do
-    local original_module = package.loaded["buffer_ctx.util.notify"]
-    local original_preload = package.preload["lib.nvim.notify"]
-    package.loaded["lib.nvim.notify"] = nil
-    package.preload["lib.nvim.notify"] = function()
-      error("simulated: lib.nvim.notify not installed")
+    local shown = {}
+    local popup = require("lib.nvim.notify.popup")
+    local deliver = popup.deliver
+    ---@diagnostic disable-next-line: duplicate-set-field
+    popup.deliver = function(msg, level, opts)
+      shown[#shown + 1] = { msg = msg, level = level, source = opts.source }
     end
-    package.loaded["buffer_ctx.util.notify"] = nil
+    local notify = require("buffer_ctx.util.notify")
+    local ok, err = pcall(function()
+      notify.info("hi")
+      notify.warn("careful")
+      notify.error("oops")
+      notify.debug("detail")
+    end)
+    popup.deliver = deliver
+    assert(ok, err)
 
-    local fallback_notify = require("buffer_ctx.util.notify")
-    H.eq(fallback_notify.using_lib(), false, "notify falls back when lib.nvim.notify is absent")
-
-    local captured = {}
-    local original_vim_notify = vim.notify
-    vim.notify = function(msg, level)
-      captured[#captured + 1] = { msg = msg, level = level }
-    end
-    fallback_notify.info("hi")
-    fallback_notify.error("oops")
-    vim.notify = original_vim_notify
-
-    H.eq(captured[1].msg, "[buffer-ctx] hi", "notify fallback prefixes info messages")
-    H.eq(captured[1].level, vim.log.levels.INFO, "notify fallback uses the INFO level")
-    H.eq(captured[2].msg, "[buffer-ctx] oops", "notify fallback prefixes error messages")
-    H.eq(captured[2].level, vim.log.levels.ERROR, "notify fallback uses the ERROR level")
-
-    package.preload["lib.nvim.notify"] = original_preload
-    package.loaded["lib.nvim.notify"] = nil -- force a clean re-resolve for anything requiring it later
-    package.loaded["buffer_ctx.util.notify"] = original_module
+    H.eq(#shown, 4, "notify: one popup per call")
+    H.eq(shown[1].msg, "[buffer-ctx] hi", "notify prefixes messages")
+    H.eq(shown[1].source, "buffer-ctx", "notify names the plugin as the source")
+    H.eq(shown[1].level, vim.log.levels.INFO, "info is INFO level")
+    H.eq(shown[2].level, vim.log.levels.WARN, "warn is WARN level")
+    H.eq(shown[3].level, vim.log.levels.ERROR, "error is ERROR level")
+    H.eq(shown[4].level, vim.log.levels.DEBUG, "debug is DEBUG level")
   end
 
   -- ── map: fallback path when lib.nvim's keymap helper is unavailable ──────

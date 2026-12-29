@@ -74,7 +74,7 @@ lua/buffer_ctx/
     cursor.lua             cursor-relative buffer insertion (inline text or whole lines)
     git_run.lua            git jobs for ops/git and location remote, blocking or async
     map.lua                keymap wrapper; upgrades to lib.nvim's map helper when present
-    notify.lua             "[buffer-ctx] "-prefixed vim.notify wrapper; lib.nvim soft dep
+    notify.lua             lib.nvim's notifier with the prefix "[buffer-ctx] "
     path.lua               pure path helpers: module-path derivation, cwd-relative, depth-slicing
 lua/telescope/_extensions/
   buffer_ctx.lua           :Telescope buffer_ctx boilerplate (optional, telescope.nvim installed)

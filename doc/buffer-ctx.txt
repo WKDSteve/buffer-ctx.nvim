@@ -74,9 +74,8 @@ clipboard tool of the system, and for |:RevealInFm| and |:OpenInBrowser|.
   - Neovim 0.11 or later
   - lib.nvim (https://github.com/WKDSteve/lib.nvim) — REQUIRED
     The `:Insert`/`:Copy`/`:Format`/`:Mark` command layer is built on
-    `lib.nvim.bindings.usercmd.composer`. `notify`/`map` remain a soft dependency on
-    top of that (nicer formatting when installed, falls back to plain
-    `vim.notify`/`vim.keymap.set` otherwise).
+    `lib.nvim.bindings.usercmd.composer`, the messages come from
+    `lib.nvim.notify`.
   - (optional) which-key.nvim (https://github.com/folke/which-key.nvim)
     Labels the `<leader>cn` keymap group when installed.
   - (optional) telescope.nvim
@@ -1018,7 +1017,6 @@ Checks:
   - `vim.fn.setreg` available
   - Plugin loaded (guard flag set)
   - lib.nvim detected? (required — command layer, lib.nvim.bindings.usercmd.composer)
-  - lib.nvim detected? (optional — notify upgrade)
   - lib.nvim detected? (optional — map upgrade)
   - which-key detected? (optional — <leader>cn group label)
   - markdown.nvim detected? (optional — :Insert/:Copy mdlink's own link builder)

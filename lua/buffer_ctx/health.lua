@@ -35,7 +35,7 @@ function M.check()
   end
 
   -- lib.nvim: required for the :Insert/:Copy/:Format/:Mark command layer
-  -- (lib.nvim.bindings.usercmd.composer); notify/map below remain soft (cosmetic) deps.
+  -- (lib.nvim.bindings.usercmd.composer) and the notifier; map below remains a soft (cosmetic) dep.
   local composer_ok, composer_mod = pcall(require, "lib.nvim.bindings.usercmd.composer")
   if composer_ok then
     vim.health.ok("lib.nvim detected (:Insert/:Copy/:Format/:Mark command layer available)")
@@ -50,13 +50,6 @@ function M.check()
       "lib.nvim not found — commands will fail to register",
       { 'Install "WKDSteve/lib.nvim"' }
     )
-  end
-
-  local notify_ok, notify_mod = pcall(require, "buffer_ctx.util.notify")
-  if notify_ok and notify_mod.using_lib() then
-    vim.health.ok("lib.nvim detected — using lib.nvim.notify (optional dependency)")
-  else
-    vim.health.info("lib.nvim not found — using plain vim.notify (optional dependency)")
   end
 
   local map_ok, map_mod = pcall(require, "buffer_ctx.util.map")

@@ -47,7 +47,7 @@ lib.nvim comes from `$LIB_NVIM_DIR`, else the sibling checkout `../lib.nvim`.
 | `bindings_spec.lua`      | `bindings/keymaps.lua` (attach with defaults/overrides/`false`, driving the bound action end to end via clipboard), `bindings/usrcmds.lua`, `bindings/autocmds.lua`, and `bindings/init.lua`'s `cfg.commands` gate (via stubbed sub-registrars). |
 | `usrcmds_help_spec.lua`  | every flag and `key=value` of `:Insert`/`:Copy` (today `imagepaste ... path=`) has a line in lib.nvim's option float: `composer.help.undocumented(<verb>)` is empty. |
 | `sheets_spec.lua`        | the test sheets of `sheets/*.sheet.lua` (`testing.sheet`): the hand checklist, typed through the real commands in a child editor; clipboard, file manager and browser are stubs. What only a person can do is in each sheet's `manual`. `sheets/_programs.lua` has storing stand-ins for clipboard programs (`sh`, not on Windows); `bctx-imagepaste-images` needs images.nvim beside this repository and is a skip without it, also in CI. |
-| `util_spec.lua`          | `util/clip.lua`'s pure-sink contract, `util/cursor.lua`'s mutation guards, and the lib.nvim-present/absent soft-dependency branches of `util/notify.lua` and `util/map.lua` (forced via `package.preload`). |
+| `util_spec.lua`          | `util/clip.lua`'s pure-sink contract, `util/cursor.lua`'s mutation guards, and `util/notify.lua`'s prefix and levels, and `util/map.lua` with and without lib.nvim's keymap helper (forced via `package.preload`). |
 | `config_spec.lua`        | `config/init.lua`'s deep-merge `setup()`/`get()` and the non-table-argument guard, plus `health.lua`'s report with the default config and with `format`/`mark` disabled. Runs last (see below). |
 | `minimal_init.lua`       | Runtimepath + dependency lookup for isolated child runs (fails loudly when a dependency is missing).      |
 
@@ -60,8 +60,8 @@ cases (real temp git repos and directories, not mocked shell output), the
 `:Format`/`:Mark`/`:Insert`/`:Copy` command layer end to end (including
 invalid-argument branches, driven through the actual registered commands),
 every boilerplate template, the keymap/usercmd/autocmd binding layer, the
-soft-dependency (lib.nvim present/absent) fallback branches shared by
-`util/notify.lua` and `util/map.lua`, config's deep-merge semantics, and
+soft-dependency (lib.nvim present/absent) fallback branch of
+`util/map.lua`, config's deep-merge semantics, and
 `:checkhealth buffer_ctx`'s enabled and disabled-subsystem report paths.
 
 Both bugs originally pinned in this pass (round 5 of the fleet-wide
@@ -127,8 +127,7 @@ lib.nvim detection is always false.** It gates on
 returns a *table* that is merely made callable via `__call` (documented in
 that module's own header) — `type()` reports `"table"` regardless of
 `__call`, so `buffer_ctx.util.map` never actually uses lib.nvim's keymap
-helper, even when lib.nvim is installed and `util/notify.lua`'s equivalent
-check (which compares against a table, correctly) is finding it. This one
+helper, even when lib.nvim is installed. This one
 has no user-visible effect (the plain `vim.keymap.set` fallback works
 identically) beyond the health report's optional-dependency line always
 saying "not found". Still present, still not a bug worth fixing on its own.
