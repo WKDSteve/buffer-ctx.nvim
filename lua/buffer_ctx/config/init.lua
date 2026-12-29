@@ -85,7 +85,7 @@ end
 
 ---@internal
 ---Human-readable description of leaf spec `spec`, for `describe_invalid`.
----@param spec string
+---@param spec true|string
 ---@return string
 local function describe_spec(spec)
   if spec == "nonempty_string" then
@@ -94,13 +94,13 @@ local function describe_spec(spec)
   if spec == "table_or_false" then
     return "a table or false"
   end
-  return spec
+  return tostring(spec)
 end
 
 ---@internal
 ---`option '<path>' must be <expected>, got <actual> -- using the default`
 ---@param path string
----@param expected string
+---@param expected true|string
 ---@param value any
 ---@return string
 local function describe_invalid(path, expected, value)

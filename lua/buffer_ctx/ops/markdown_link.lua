@@ -36,7 +36,7 @@ function M.build(path)
   -- value of that variable into the link. The path here is final, so such a one is wrapped as it is.
   local literal = path:find("[$%%]") ~= nil or path:sub(1, 1) == "~"
   local ok_md, markdown_links = resolve_markdown_links()
-  if not literal and ok_md and type(markdown_links.for_paths) == "function" then
+  if not literal and ok_md and markdown_links and type(markdown_links.for_paths) == "function" then
     return markdown_links.for_paths({ path })
   end
   -- a target with a blank in it is a link only between angle brackets (as markdown.nvim writes it)

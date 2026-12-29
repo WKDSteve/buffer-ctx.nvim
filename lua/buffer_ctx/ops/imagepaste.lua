@@ -42,7 +42,7 @@ end
 ---@return string|nil err
 function M.paste(name, path_mode)
   local ok_images, images = resolve_images()
-  if not ok_images or type(images.paste) ~= "function" then
+  if not ok_images or not images or type(images.paste) ~= "function" then
     return false, "images.nvim not found (required for imagepaste)"
   end
   images.paste(name, nil, path_mode)

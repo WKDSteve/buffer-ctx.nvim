@@ -79,7 +79,7 @@ local function resolve_lines(line1, line2)
   end
 
   if line1 > line2 then
-    line1, line2 = line2, line1
+    return line2, line1
   end
   return line1, line2
 end

@@ -216,7 +216,9 @@ local function later(label, sink, start)
         end
       elseif sink ~= "clip" and vim.api.nvim_get_current_buf() ~= buf then
         notify.warn(label .. ": the buffer changed before git answered, nothing inserted")
-        place.release()
+        if place then
+          place.release()
+        end
       elseif place then
         cursor.insert_text_at(place, result)
       else
@@ -432,7 +434,7 @@ local DISPATCH = {
         end
       end
       local ok_kit, kit = resolve_kit()
-      if ok_kit then
+      if ok_kit and kit then
         kit.select({
           items = keys,
           title = "Snippet:",
@@ -561,7 +563,7 @@ local DISPATCH = {
         end
       end
       local ok_kit, kit = resolve_kit()
-      if ok_kit then
+      if ok_kit and kit then
         kit.select({
           items = display,
           title = "Boilerplate template:",
