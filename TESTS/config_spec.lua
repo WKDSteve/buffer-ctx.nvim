@@ -62,6 +62,36 @@ return function(H)
   H.eq(#config.issues(), 0, "config.issues(): a documented boolean override reports no issue")
   H.eq(config.get().keymaps, false, "config.setup: boolean override on a table-shaped key applies")
 
+  -- Only a boolean is such an override: any other value is reported and the default stays, as everywhere else.
+  -- `keymaps = "off"` used to pass without a word.
+  for _, key in ipairs({ "keymaps", "format", "mark", "reveal" }) do
+    for _, value in ipairs({ 42, "off" }) do
+      config.setup({ [key] = value })
+      local what = ("%s = %s"):format(key, vim.inspect(value))
+      H.eq(type(config.get()[key]), "table", "config.setup: the default stays with " .. what)
+      H.eq(
+        table.concat(config.issues(), "\n"),
+        ("option '%s' must be a table or a boolean, got %s -- using the default"):format(
+          key,
+          type(value)
+        ),
+        "config.issues(): reported: " .. what
+      )
+    end
+    for _, value in ipairs({ true, false }) do
+      config.setup({ [key] = value })
+      H.eq(config.get()[key], value, "config.setup: a boolean applies: " .. key)
+      H.eq(#config.issues(), 0, "config.issues(): a boolean is no issue: " .. key)
+    end
+  end
+  -- the keys of a section with a wrong value still follow `keymaps = false`
+  config.setup({ keymaps = false, mark = 42 })
+  H.eq(
+    config.get().mark.keymaps,
+    false,
+    "config.setup: keymaps = false reaches a mark that was dropped"
+  )
+
   config.setup(nil)
   H.eq(#config.issues(), 0, "config.issues(): a clean setup() call reports nothing")
 

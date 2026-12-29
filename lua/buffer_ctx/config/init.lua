@@ -62,6 +62,7 @@ local KNOWN = {
 -- plain boolean override (`keymaps = false`, `format = false`, `mark =
 -- false`, `reveal = false` -- see @types.lua's `| boolean` unions). Without
 -- this, sanitize() would misreport a deliberate `false` as "must be a table".
+-- Anything else (`mark = 42`, `keymaps = "off"`) is as wrong as elsewhere.
 local BOOL_OVERRIDABLE = { keymaps = true, format = true, mark = true, reveal = true }
 
 local describe_unknown = require("lib.lua.config.schema").describe_unknown
@@ -128,14 +129,11 @@ local function sanitize(user_opts)
       issues[#issues + 1] = describe_unknown(key, KNOWN, "")
     elseif type(known) == "table" then
       if type(value) ~= "table" then
-        if BOOL_OVERRIDABLE[key] then
+        if BOOL_OVERRIDABLE[key] and type(value) == "boolean" then
           clean[key] = value
         else
-          issues[#issues + 1] = string.format(
-            "option '%s' must be a table, got %s -- using the default",
-            key,
-            type(value)
-          )
+          local expected = BOOL_OVERRIDABLE[key] and "a table or a boolean" or "a table"
+          issues[#issues + 1] = describe_invalid(key, expected, value)
         end
       else
         local nested = {}
